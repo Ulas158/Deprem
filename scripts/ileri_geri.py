@@ -98,6 +98,25 @@ def baslangic(ag_ad):
     return oz.theta_to_birim(oz.baslangic_theta(), PAR), "literatur"
 
 
+def adaylar(u, sig, n, rng, sira):
+    """Parametre kombinasyonları (Ulaş: "parametre kombinasyonlarını iyi ayarla"):
+    yarısı tek parametre adımı (her parametre sırayla, + ve - yönde: hangi parametrenin hangi yöne
+    iyileştirdiği ayrı ayrı görülür), yarısı birlikte değişen rastgele kombinasyon (parametreler
+    arası etkileşimi yakalar)."""
+    p = len(u)
+    out = []
+    n_tek = n // 2
+    for j in range(n_tek // 2):
+        i = (sira * (n_tek // 2) + j) % p
+        for yon in (1, -1):
+            x = u.copy()
+            x[i] = np.clip(x[i] + yon * 1.5 * sig, 0, 1)
+            out.append(x)
+    while len(out) < n:
+        out.append(np.clip(u + rng.normal(0, sig, p), 0, 1))
+    return out
+
+
 def egit(args):
     from multiprocessing import get_context
     ag, ol = _hazir(args.ag)
@@ -122,8 +141,10 @@ def egit(args):
         yeni = [t for t in tlar[k - args.blok:k] if r["h"].get(round(t, 6), TAVAN) > args.esik]
         yeni_sahte = [t for t in r["sahte"] if t > (tlar[k - args.blok - 1] if k - args.blok > 0 else -1e9)]
         F0, kabul, sig = F, 0, args.adim
+        sira = k // args.blok
         for _ in range(args.tur if (yeni or yeni_sahte) else 0):
-            ad = [np.clip(u + rng.normal(0, sig, len(u)), 0, 1) for _ in range(args.n_is)]
+            ad = adaylar(u, sig, args.aday, rng, sira)
+            sira += 1
             rs = pool.map(kos, [(args.ag, x, t_son) for x in ad])
             iyi = None
             for x, rr in zip(ad, rs):
@@ -176,6 +197,7 @@ def main():
     ap.add_argument("--blok", type=int, default=10)
     ap.add_argument("--esik", type=float, default=1.0, help="tutma payı, yıl (Ulaş: başlangıçta ±1 yıl)")
     ap.add_argument("--tur", type=int, default=3)
+    ap.add_argument("--aday", type=int, default=8, help="her turda denenen parametre kombinasyonu")
     ap.add_argument("--adim", type=float, default=0.08)
     ap.add_argument("--is", dest="n_is", type=int, default=4)
     ap.add_argument("--ek", default="", help="kayıt adı eki (ör. pay kademesi: _6ay)")
