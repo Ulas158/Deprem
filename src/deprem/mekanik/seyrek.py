@@ -17,7 +17,7 @@ import scipy.sparse as sp
 
 
 class SeyrekK:
-    def __init__(self, klasor: Path, alan_ince: np.ndarray, bellek=True):
+    def __init__(self, klasor: Path, alan_ince: np.ndarray, bellek=True, ince_uzak=True):
         k = Path(klasor)
         e = np.load(k / "eslem.npz")
         self.cm, self.tam = e["kaba"], e["tam"].astype(bool)
@@ -36,6 +36,9 @@ class SeyrekK:
         self.N = sp.csc_matrix((np.concatenate(V), (np.concatenate(R), np.concatenate(C))), shape=self.shape,
                                dtype=np.float32)
         self.Kf = np.load(k / "K_uzak_kaba.npy")
+        # alıcı tarafı tam uzak matris (varsa): [kaba kaynak, ince alıcı]; alıcı kendi yerinde hesaplanır
+        fi = k / "K_uzak_ince.npy"
+        self.KfiT = np.load(fi, mmap_mode=None if bellek else "r") if fi.exists() and ince_uzak else None
         kaba = pd.read_parquet(Path(klasor).parents[0] / "mekanik_mta_kaba" / "hucreler.parquet")
         self.Ac = kaba.alan_m2.to_numpy()
         self.a = np.asarray(alan_ince, float)
@@ -49,6 +52,12 @@ class SeyrekK:
         cs, inv = np.unique(self.cm[idx], return_inverse=True)
         p_hep = np.bincount(inv, p, minlength=len(cs)) / self.Ac[cs]
         p_dis = np.bincount(inv, np.where(t, 0.0, p), minlength=len(cs)) / self.Ac[cs]
+        if self.KfiT is not None:
+            Kc = self.KfiT[cs]
+            out = p_hep.astype(np.float32) @ Kc
+            if t.any():
+                out[self.tam] = p_dis.astype(np.float32) @ Kc[:, self.tam]
+            return out
         Kfc = self.Kf[:, cs]
         s_hep = Kfc @ p_hep.astype(np.float32)
         out = s_hep[self.cm]
@@ -91,7 +100,10 @@ class SeyrekK:
         if ta.any() and tb.any():
             out[np.ix_(ta, tb)] += np.asarray(self.TT[np.ix_(self.yer[B[tb]], self.yer[A[ta]])], float).T
         # uzak: alıcı a, kaynak b: Kf[cm[a], cm[b]] * a_b / A_c(b); tam×tam ve yakın kaba çiftler hariç
-        U = self.Kf[np.ix_(self.cm[A], self.cm[B])].astype(float) * (self.a[B] / self.Ac[self.cm[B]])[None, :]
+        if self.KfiT is not None:
+            U = np.asarray(self.KfiT[np.ix_(self.cm[B], A)], float).T * (self.a[B] / self.Ac[self.cm[B]])[None, :]
+        else:
+            U = self.Kf[np.ix_(self.cm[A], self.cm[B])].astype(float) * (self.a[B] / self.Ac[self.cm[B]])[None, :]
         U[np.ix_(ta, tb)] = 0.0
         return out + U
 

@@ -185,8 +185,54 @@ def uzak():
     print("uzak", Kc.shape)
 
 
+_UI = {}
+
+
+def _uzak_ince_parca(s0):
+    """Uzak alan, alıcı tarafı TAM: her ince alıcı × kaba kaynak (64'lük kaba kaynak dilimi). DEVRİK: [kaba, ince]."""
+    if not _UI:
+        U = _u()
+        k = pd.read_parquet(ROOT / "data" / "mekanik_mta_kaba" / "hucreler.parquet")
+        Uk = g.ucgen_hazirla(k)
+        _UI.update({"tris": Uk["tris"], "slip": Uk["slip"], "obs": U["obs"], "nvec": U["nvec"], "svec": U["svec"]})
+        _UI["dk"] = np.load(OUT / "kaba_uzaklik.npy", mmap_mode="r")
+        _UI["cm"] = U["kaba"]
+    nc = len(_UI["dk"])
+    src = np.arange(s0, min(s0 + 64, nc))
+    n = len(_UI["cm"])
+    K = np.load(OUT / "K_uzak_ince.npy", mmap_mode="r+")
+    B = np.zeros((n, len(src)), np.float32)
+    for a in range(0, n, 4096):
+        rec = np.arange(a, min(a + 4096, n))
+        B[rec] = g.etkilesim_blok(_UI, rec, src, MU_EFF) * _olcek()
+    yakin = np.asarray(_UI["dk"][np.ix_(src, np.arange(nc))])[:, _UI["cm"]] <= R_YAKIN  # [kaynak, alıcı]
+    B = B.T
+    B[yakin] = 0.0
+    K[src] = B
+    K.flush()
+    return s0
+
+
+def uzak_ince(n_is=2):
+    from multiprocessing import get_context
+    nc = len(kaba_uzaklik())
+    n = len(_u()["kaba"])
+    f = OUT / "K_uzak_ince.npy"
+    if not f.exists():
+        np.lib.format.open_memmap(f, mode="w+", dtype=np.float32, shape=(nc, n)).flush()
+    bf = OUT / "K_uzak_ince_bitti.txt"
+    bitti = {int(x) for x in bf.read_text().split()} if bf.exists() else set()
+    is_ = [s for s in range(0, nc, 64) if s not in bitti]
+    print("uzak ince dilim", len(is_), "/", len(range(0, nc, 64)), flush=True)
+    with get_context("fork").Pool(n_is) as pool:
+        for i, s0 in enumerate(pool.imap_unordered(_uzak_ince_parca, is_)):
+            with open(bf, "a") as fh:
+                fh.write(f"{s0}\n")
+            print("uzak ince", i + 1, "/", len(is_), flush=True)
+
+
 if __name__ == "__main__":
     n_is = int(sys.argv[sys.argv.index("--is") + 1]) if "--is" in sys.argv else 2
     a = sys.argv[1]
     {"hucre": hucre, "ucgen": ucgen, "uzak": uzak}.get(a, lambda: None)() if a in ("hucre", "ucgen", "uzak") \
-        else {"tam": tam, "yakin": yakin}[a](n_is)
+        else {"tam": tam, "yakin": yakin, "uzak_ince": uzak_ince}[a](n_is)
