@@ -1,0 +1,148 @@
+{
+ "kaba_uzak": {
+  "alici_sayisi": {
+   "istanbul": 400,
+   "tam_disi": 300
+  },
+  "senaryolar": {
+   "istanbul_kucuk_kirilma (Kumburgaz, 3-10 km, 0,3 m)": {
+    "istanbul": {
+     "goreli_hata_norm": 1.640346454223618e-06,
+     "max_fark_bar": 0.0002749999985098839,
+     "medyan_fark_bar": 9.765624753299562e-09,
+     "tipik_gerilme_bar_p95": 34.67750930786133,
+     "isaret_degisen_oran(|g|>0,1 bar)": 0.0
+    },
+    "tam_disi": {
+     "goreli_hata_norm": 0.08226092159748077,
+     "max_fark_bar": 0.014121375977993011,
+     "medyan_fark_bar": 0.0001505649124737829,
+     "tipik_gerilme_bar_p95": 0.048528511077165604,
+     "isaret_degisen_oran(|g|>0,1 bar)": 0.0
+    }
+   },
+   "1999_izmit_benzeri (kuzey kol 29,35-30,6°D, 0-16 km, 3 m)": {
+    "istanbul": {
+     "goreli_hata_norm": 0.008167401887476444,
+     "max_fark_bar": 0.1474728137254715,
+     "medyan_fark_bar": 0.007152116857469082,
+     "tipik_gerilme_bar_p95": 9.5473051071167,
+     "isaret_degisen_oran(|g|>0,1 bar)": 0.0
+    },
+    "tam_disi": {
+     "goreli_hata_norm": 0.004338346421718597,
+     "max_fark_bar": 13.521439552307129,
+     "medyan_fark_bar": 0.03611091896891594,
+     "tipik_gerilme_bar_p95": 79.69303894042969,
+     "isaret_degisen_oran(|g|>0,1 bar)": 0.022321428571428572
+    }
+   },
+   "1912_ganos_benzeri (26,6-27,3°D, 0-16 km, 3 m)": {
+    "istanbul": {
+     "goreli_hata_norm": 0.11986073851585388,
+     "max_fark_bar": 0.15439894795417786,
+     "medyan_fark_bar": 0.001340624992735684,
+     "tipik_gerilme_bar_p95": 0.5918075442314148,
+     "isaret_degisen_oran(|g|>0,1 bar)": 0.0
+    },
+    "tam_disi": {
+     "goreli_hata_norm": 0.010910692624747753,
+     "max_fark_bar": 1.5572500228881836,
+     "medyan_fark_bar": 0.0009726824937388301,
+     "tipik_gerilme_bar_p95": 1.2568682432174683,
+     "isaret_degisen_oran(|g|>0,1 bar)": 0.0
+    }
+   },
+   "duzgun_yukleme (her hücre 1 cm)": {
+    "istanbul": {
+     "goreli_hata_norm": 0.013633412308990955,
+     "max_fark_bar": 0.010755076073110104,
+     "medyan_fark_bar": 0.0009611865389160812,
+     "tipik_gerilme_bar_p95": 0.37637585401535034,
+     "isaret_degisen_oran(|g|>0,1 bar)": 0.0
+    },
+    "tam_disi": {
+     "goreli_hata_norm": 0.02497696690261364,
+     "max_fark_bar": 0.09404781460762024,
+     "medyan_fark_bar": 0.0018806566949933767,
+     "tipik_gerilme_bar_p95": 0.49743014574050903,
+     "isaret_degisen_oran(|g|>0,1 bar)": 0.0
+    }
+   }
+  },
+  "kosegen_fark_goreli": 0.0
+ },
+ "ince_alici_uzak": {
+  "alici_sayisi": {
+   "istanbul": 400,
+   "tam_disi": 300
+  },
+  "senaryolar": {
+   "istanbul_kucuk_kirilma (Kumburgaz, 3-10 km, 0,3 m)": {
+    "istanbul": {
+     "goreli_hata_norm": 1.640346454223618e-06,
+     "max_fark_bar": 0.0002749999985098839,
+     "medyan_fark_bar": 9.765624753299562e-09,
+     "tipik_gerilme_bar_p95": 34.67750930786133,
+     "isaret_degisen_oran(|g|>0,1 bar)": 0.0
+    },
+    "tam_disi": {
+     "goreli_hata_norm": 0.012781702913343906,
+     "max_fark_bar": 0.0033846020232886076,
+     "medyan_fark_bar": 2.281112756463699e-06,
+     "tipik_gerilme_bar_p95": 0.048528511077165604,
+     "isaret_degisen_oran(|g|>0,1 bar)": 0.0
+    }
+   },
+   "1999_izmit_benzeri (kuzey kol 29,35-30,6°D, 0-16 km, 3 m)": {
+    "istanbul": {
+     "goreli_hata_norm": 0.004854608327150345,
+     "max_fark_bar": 0.04193374887108803,
+     "medyan_fark_bar": 0.0014204736799001694,
+     "tipik_gerilme_bar_p95": 9.5473051071167,
+     "isaret_degisen_oran(|g|>0,1 bar)": 0.0
+    },
+    "tam_disi": {
+     "goreli_hata_norm": 0.0004523697425611317,
+     "max_fark_bar": 0.8207312226295471,
+     "medyan_fark_bar": 0.004617070313543081,
+     "tipik_gerilme_bar_p95": 79.69303894042969,
+     "isaret_degisen_oran(|g|>0,1 bar)": 0.0
+    }
+   },
+   "1912_ganos_benzeri (26,6-27,3°D, 0-16 km, 3 m)": {
+    "istanbul": {
+     "goreli_hata_norm": 0.0011022745165973902,
+     "max_fark_bar": 0.0008296484593302011,
+     "medyan_fark_bar": 7.663085852982476e-05,
+     "tipik_gerilme_bar_p95": 0.5918075442314148,
+     "isaret_degisen_oran(|g|>0,1 bar)": 0.0
+    },
+    "tam_disi": {
+     "goreli_hata_norm": 0.0006535140564665198,
+     "max_fark_bar": 0.09533499926328659,
+     "medyan_fark_bar": 1.015197722153971e-05,
+     "tipik_gerilme_bar_p95": 1.2568682432174683,
+     "isaret_degisen_oran(|g|>0,1 bar)": 0.0
+    }
+   },
+   "duzgun_yukleme (her hücre 1 cm)": {
+    "istanbul": {
+     "goreli_hata_norm": 0.0008165105246007442,
+     "max_fark_bar": 0.0005373340100049973,
+     "medyan_fark_bar": 0.00010121581726707518,
+     "tipik_gerilme_bar_p95": 0.37637585401535034,
+     "isaret_degisen_oran(|g|>0,1 bar)": 0.0
+    },
+    "tam_disi": {
+     "goreli_hata_norm": 0.0022846597712486982,
+     "max_fark_bar": 0.004177148453891277,
+     "medyan_fark_bar": 0.0005138806300237775,
+     "tipik_gerilme_bar_p95": 0.49743014574050903,
+     "isaret_degisen_oran(|g|>0,1 bar)": 0.0
+    }
+   }
+  },
+  "kosegen_fark_goreli": 0.0
+ }
+}

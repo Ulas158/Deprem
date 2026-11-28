@@ -40,7 +40,7 @@ from deprem.mekanik import ozumseme as oz  # noqa: E402
 import mekanik_ikinci_tur as M  # noqa: E402
 
 oz.KUCUK_OLCUT = "zaman"
-PAR = M.KUCUK_PAR
+PAR = M.KUCUK_PAR + ["zayif"]  # 9 aramadaki parametre + kaydıkça zayıflama (aramada 0 sabitti)
 CEZA = 10.0  # yıl: kaçırılan deprem kadar (TAVAN) fazladan üretilen deprem de ceza alır
 TAVAN = 10.0  # yıl: tahmini olmayan ya da 10 yıldan çok sapan deprem bu kadar hata sayılır
 _G = {}
@@ -93,9 +93,9 @@ def baslangic(ag_ad):
             except ValueError:  # kesintide yarım kalmış satır
                 pass
         b = max([r for r in rs if "J" in r], key=lambda r: r["J"])
-        th = dict(oz.baslangic_theta(), **{k: b["th"][k] for k in PAR if k in b["th"]})
+        th = {**oz.baslangic_theta(), "zayif": 0.0, **{k: b["th"][k] for k in PAR if k in b["th"]}}
         return oz.theta_to_birim(th, PAR), "arama"
-    return oz.theta_to_birim(oz.baslangic_theta(), PAR), "literatur"
+    return oz.theta_to_birim({**oz.baslangic_theta(), "zayif": 0.0}, PAR), "literatur"
 
 
 def adaylar(u, sig, n, rng, sira):
@@ -175,7 +175,7 @@ def sinav(args):
     son = json.loads(log.read_text().splitlines()[-1])
     out = {"ag": args.ag}
     for ad, u in [("ileri_geri", np.array(son["u"])), ("baslangic", np.array(json.loads(log.read_text().splitlines()[0])["u"]))]:
-        th = dict(oz.baslangic_theta(), zayif=0.0, **oz.birim_to_theta(u, PAR))
+        th = {**oz.baslangic_theta(), "zayif": 0.0, **oz.birim_to_theta(u, PAR)}
         r = M.degerlendir("kucuk", args.ag, th, 1, sinav=True)
         d = pd.DataFrame(r["kayit"])
         d = d[(d.puan == "sinav") & (d.tip == "kucuk")]
