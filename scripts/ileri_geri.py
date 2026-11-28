@@ -68,6 +68,7 @@ def kos(arg):
     d = d[(d.puan == "ayar") & (d.tip == "kucuk")]
     # mutlak zaman hatası (yıl): göreli hata × o yerdeki tekrar aralığı; ıska (göreli >= 3) = TAVAN
     mut = np.where(d.zaman_hata.fillna(3.0) < 3.0, d.zaman_hata.fillna(3.0) * d.dT, TAVAN)
+    mut = np.nan_to_num(np.asarray(mut, float), nan=TAVAN)  # önceki depremi olmayan (dT yok) = ıska
     # yanlış alarm (Ulaş: "modelde büyük deprem çıktı ama gerçekte orada öyle deprem yok"): o ana kadar
     # gözlenen en büyük depremden 0,5 büyük kendiliğinden deprem
     mmax = max([o.mw for o in ol if o.t <= t_son and o.tip == "kucuk"] + [3.0])
@@ -85,8 +86,13 @@ def olc(r, tlar, esik):
 def baslangic(ag_ad):
     f = oz.KALICI / f"ara_kucuk_{ag_ad}_zh.jsonl"
     if f.exists() and f.stat().st_size:
-        rs = [json.loads(x) for x in f.read_text().splitlines()]
-        b = max(rs, key=lambda r: r["J"])
+        rs = []
+        for x in f.read_text().splitlines():
+            try:
+                rs.append(json.loads(x))
+            except ValueError:  # kesintide yarım kalmış satır
+                pass
+        b = max([r for r in rs if "J" in r], key=lambda r: r["J"])
         th = dict(oz.baslangic_theta(), **{k: b["th"][k] for k in PAR if k in b["th"]})
         return oz.theta_to_birim(th, PAR), "arama"
     return oz.theta_to_birim(oz.baslangic_theta(), PAR), "literatur"
