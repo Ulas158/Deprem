@@ -847,7 +847,28 @@ def _ortusme(e, o: Olay):
 PENCERE_BASLANGIC = 1964.0
 
 
+def tek_baslangici(m: Model, ag: Ag, f: Path):
+    """Tek ağ: kilitli hücrelerin doluluğu 2 km'lik ağın koşusundan (aynı kol, en yakın x-z)."""
+    b = pd.read_parquet(f)
+    c = ag.cells
+    from scipy.spatial import cKDTree
+    dol = np.full(len(c), np.nan)
+    for kol in c.kol.unique():
+        bb = b[b.kol == kol]
+        ii = np.flatnonzero(c.kol.to_numpy() == kol)
+        if len(bb) == 0:
+            continue
+        tr = cKDTree(np.column_stack([bb.x_km.to_numpy(), bb.z_km.to_numpy()]))
+        _, j = tr.query(np.column_stack([c.x_km.to_numpy()[ii], c.z_km.to_numpy()[ii]]))
+        dol[ii] = bb.doluluk.to_numpy()[j]
+    v = m.vw & np.isfinite(dol)
+    m.S[v] = np.minimum(dol[v], 0.99) * np.maximum(m.S_fail[v], 1.0)
+
+
 def pencere_baslangici(m: Model, ag: Ag, t_bas: float):
+    if getattr(ag, "baslangic_dosyasi", None) is not None:
+        tek_baslangici(m, ag, ag.baslangic_dosyasi)
+        return
     if ag.yerel is None or PENCERE_BASLANGIC is None or abs(t_bas - PENCERE_BASLANGIC) > 1e-6:
         return
     f = Path(__file__).resolve().parents[3] / "data" / "mekanik_mta_kaba" / f"doluluk_{int(PENCERE_BASLANGIC)}.parquet"

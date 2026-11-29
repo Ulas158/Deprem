@@ -136,6 +136,9 @@ class Model:
         self.Kc = self.K[:, self.ic] if self.seyrek else np.ascontiguousarray(self.K[:, self.ic])
         self.v = np.zeros(n)
         self.v[self.ic] = self.v_pl[self.ic]
+        self.grup = self.seyrek and hasattr(K, "cm")
+        if self.grup:
+            self._grupla()
         self._kararli_baslangic()
         self.olaylar: list[dict] = []
         self.son_kendi = np.full(n, -np.inf)  # her hücrenin en son kendiliğinden kırıldığı an
@@ -144,6 +147,49 @@ class Model:
         self.krip_dt = 0.5
         self.tM_adim_alt = 0.0  # ikinci tur: 0,05 yıl (birinci tur davranışı: 0)
 
+    # ------------------------------------------------------------- krip grupları (tek ağ)
+    def _grupla(self):
+        """Tek ağ: krip (deprem üretmeyen, yavaş kayan ya da sünek) hücreler 2 km'lik kaba hücreler
+        içinde gruplanır; bir gruptaki hücreler aynı hızla kayar. Kilitli (deprem üreten) hücreler
+        200 m - 1 km çözünürlükte kalır. 200 m'lik krip hücrelerinin komşu etkileşimi çok sert
+        olduğundan açık zaman adımında kararsızlaşıp kendi kendini besleyen kayma üretiyordu;
+        krip hızı 2 km ölçeğinde zaten düzgündür (Chartier vd. 2021'de de krip derinlik bandı ölçeğinde)."""
+        ic = self.ic
+        key = self.K.cm[ic].astype(np.int64) * 2 + self.viskoz[ic].astype(np.int64)
+        _, gid = np.unique(key, return_inverse=True)
+        self.gid = gid
+        G = int(gid.max()) + 1
+        a = self.alan[ic]
+        Ag = np.bincount(gid, a, G)
+        self.g_alan = Ag
+        ort = lambda x: np.bincount(gid, a * x, G) / Ag  # noqa: E731
+        self.g_vs = np.bincount(gid, self.vs[ic].astype(float), G) > 0
+        self.g_vpl = ort(self.v_pl[ic])
+        self.g_A = np.where(self.g_vs, ort(np.where(self.vs[ic], self.A[ic], 0.0)), np.inf)
+        self.g_tM = np.where(~self.g_vs, np.exp(ort(np.log(np.where(self.vs[ic], 1.0, self.tM[ic])))), np.inf)
+        # grubun kendi sertliği: gruba düzgün birim kaymanın grup içi ortalama gerilmesi (tam etkileşimle)
+        uy = np.argsort(gid, kind="stable")
+        sinir = np.searchsorted(gid[uy], np.arange(G + 1))
+        kg = np.empty(G)
+        for g in range(G):
+            uyeler = ic[uy[sinir[g]:sinir[g + 1]]]
+            B = np.asarray(self.K.blok(uyeler, uyeler), float)
+            w = self.alan[uyeler]
+            kg[g] = -float(w @ B.sum(1)) / w.sum()
+        self.g_k = np.maximum(kg, 1e-6 * np.median(kg[kg > 0]))
+        self.g_uye = (uy, sinir)
+
+    def _g_ort(self, x_ic):
+        return np.bincount(self.gid, self.alan[self.ic] * x_ic, len(self.g_alan)) / self.g_alan
+
+    def _g_krip_hizi(self, Sg):
+        vs = self.g_vs
+        v = np.empty(len(Sg))
+        dS = Sg - self.g_Sref
+        v[vs] = self.g_vpl[vs] * np.exp(np.clip(dS[vs] / self.g_A[vs], -50, 30))
+        v[~vs] = self.g_vpl[~vs] + dS[~vs] / (self.g_k[~vs] * self.g_tM[~vs])
+        return v
+
     def _kararli_baslangic(self):
         """Kilitli hücreler dururken krip hücrelerinin gerilmesini sabit tutan hızlar.
 
@@ -151,6 +197,19 @@ class Model:
         Böylece başlangıçta krip kuşağı yapay biçimde hızlanıp kilitli kısmı aşırı yüklemez.
         """
         ic, iw = self.ic, self.iw
+        if self.grup:
+            gid, G = self.gid, len(self.g_alan)
+            rhs = self._g_ort(self.K.sutun_carp(iw, self.v_pl[iw])[ic].astype(float))
+            dv = _iteratif_coz(lambda x: self._g_ort(self.K.sutun_carp(ic, x[gid])[ic].astype(float)), rhs, self.g_k)
+            vC = np.clip(self.g_vpl + dv, 0.02 * self.g_vpl, 20 * self.g_vpl)
+            vs = self.g_vs
+            Sr = np.zeros(G)
+            Sr[vs] = -self.g_A[vs] * np.log(vC[vs] / self.g_vpl[vs])
+            Sr[~vs] = -(vC[~vs] - self.g_vpl[~vs]) * self.g_k[~vs] * self.g_tM[~vs]
+            self.g_Sref = Sr
+            self.S_ref[ic] = Sr[gid]
+            self.v[ic] = vC[gid]
+            return
         if self.seyrek and len(ic) > 3000:
             rhs = self.K.sutun_carp(iw, self.v_pl[iw])[ic].astype(float)
             dv = _iteratif_coz(lambda x: self.K.sutun_carp(ic, x)[ic].astype(float), rhs, self.kself[ic])
@@ -198,7 +257,12 @@ class Model:
         return v
 
     def _oran(self):
-        vc = self._krip_hizi(self.S)
+        if self.grup:
+            vg = self._g_krip_hizi(self._g_ort(self.S[self.ic]))
+            vc = vg[self.gid]
+            self._vg = vg
+        else:
+            vc = self._krip_hizi(self.S)
         self.v[self.ic] = vc
         if self.seyrek:
             # tek ağ: krip katkısı artımlı güncellenir. Yalnız hızı uygulanan değerden belirgin
@@ -225,9 +289,18 @@ class Model:
             ic = self.ic
             vs = self.vs[ic]
             lim = np.inf
-            if vs.any():
+            if self.grup:
+                gv, vg = self.g_vs, self._vg
+                if gv.any():
+                    lim = np.min(self.krip_dt * self.g_A[gv] / (self.g_k[gv] * np.maximum(vg[gv], 1e-12)))
+                tmv = self.g_tM[~gv]
+                tmv = tmv[tmv >= self.tM_adim_alt]
+                if len(tmv):
+                    lim = min(lim, self.krip_dt * np.min(tmv))
+                vs = np.ones(len(ic), bool)  # aşağıdaki hücre sınırları atlanır
+            elif vs.any():
                 lim = np.min(self.krip_dt * self.A[ic][vs] / (self.kself[ic][vs] * np.maximum(vc[vs], 1e-12)))
-            if (~vs).any():
+            if (~vs).any() and not self.grup:
                 # ağdalı hücrelerin kendi geri beslemesi _adim'de üstel olarak tam çözülür; çok kısa
                 # Maxwell zamanlı (aşırı sıcak, fiilen anında gevşeyen) hücreler adımı sınırlamaz
                 tmv = self.tM[ic][~vs]
@@ -273,6 +346,9 @@ class Model:
     def _adim(self, dt, rate, vc):
         """Kilitli hücreler: donuk hız. Krip hücreleri: kendi geri beslemesi kapalı çözümle
         (kararlılık için örtük), diğer hücrelerden gelen yük adım başındaki hızla."""
+        if self.grup:
+            self._g_adim(dt, rate)
+            return
         ic = self.ic
         k = self.kself[ic]
         R = rate[ic] + k * vc               # kendi katkısı çıkarılmış dış yükleme
@@ -304,9 +380,59 @@ class Model:
         self.slip[ic] += dslip
         self.t += dt
 
+    def _g_adim(self, dt, rate):
+        """_adim'in krip grubu sürümü: grup ortalama gerilmesi kendi geri beslemesiyle kapalı çözülür;
+        grup içindeki hücreler aynı düzeltmeyi alır (grup ortalaması tutarlı)."""
+        ic, gid = self.ic, self.gid
+        vg = self._vg
+        k = self.g_k
+        rg = self._g_ort(rate[ic])
+        R = rg + k * vg
+        S0 = self._g_ort(self.S[ic]) - self.g_Sref
+        vpl = self.g_vpl
+        dS = np.empty(len(k))
+        vs = self.g_vs
+        if vs.any():
+            A = self.g_A[vs]
+            x0 = S0[vs] / A
+            a_ = R[vs] / A
+            b_ = k[vs] * vpl[vs] / A
+            y0 = np.exp(-np.clip(x0, -60, 60))
+            ad = a_ * dt
+            with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+                y = np.where(np.abs(ad) < 1e-9, y0 + b_ * dt,
+                             b_ / a_ + (y0 - b_ / a_) * np.exp(-np.clip(ad, -60, 60)))
+            y = np.maximum(y, 1e-26)
+            dS[vs] = A * (-np.log(y) - x0)
+        vis = ~vs
+        if vis.any():
+            tM = self.g_tM[vis]
+            Sinf = (R[vis] - k[vis] * vpl[vis]) * tM
+            Sn = Sinf + (S0[vis] - Sinf) * np.exp(-dt / tM)
+            dS[vis] = Sn - S0[vis]
+        dslip = (R * dt - dS) / k
+        self.S += rate * dt
+        self.S[ic] += (dS - rg * dt)[gid]
+        self.slip[ic] += dslip[gid]
+        self.t += dt
+
     def sig_rahatla(self, v_max=1.0):
         """Kararlı (yavaş kayan) hücrelerde hız v_max'ı aşacak gerilme fazlası hemen kayarak boşalır
         (depremin sığ ve derin kenarlara sızması ve ilk saatlerdeki art kayma)."""
+        if self.grup:
+            ic, gid = self.ic, self.gid
+            gv = self.g_vs
+            lim = self.g_Sref + self.g_A * np.log(v_max / self.g_vpl)
+            for _ in range(50):
+                ex = self._g_ort(self.S[ic]) - lim
+                j = gv & (ex > 0)
+                if not j.any():
+                    break
+                d = np.where(j, ex / self.g_k, 0.0)
+                hc = j[gid]
+                self.S += self.K.sutun_carp(ic[hc], d[gid][hc].astype(np.float32)).astype(np.float64)
+                self.slip[ic[hc]] += d[gid][hc]
+            return
         ic = self.ic[self.vs[self.ic]]
         if len(ic) == 0:
             return
