@@ -996,6 +996,13 @@ class Kosu:
         return m, kayit
 
     def ara_kayit(self, m, i, kayit):
+        # yeni bir olaya geçildiyse önceki kaydı sakla (son 3): bozuk bir kesimden geri dönülebilsin
+        if self.kayit_yolu.exists() and getattr(self, "_son_i", None) not in (None, i):
+            import shutil
+            shutil.copy(self.kayit_yolu, self.kayit_yolu.with_name(f"{self.kayit_yolu.stem}_i{self._son_i:04d}.pkl"))
+            for f in sorted(self.kayit_yolu.parent.glob(f"{self.kayit_yolu.stem}_i*.pkl"))[:-3]:
+                f.unlink()
+        self._son_i = i
         tmp = self.kayit_yolu.with_suffix(".tmp")
         tmp.write_bytes(pickle.dumps({"durum": m.durum(), "olaylar": m.olaylar, "i": i, "kayit": kayit,
                                       "th": self.th, "seed": self.seed}))

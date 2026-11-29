@@ -285,6 +285,18 @@ class Model:
         """t_son'a kadar ilerle; kendiliğinden depremlere izin ver."""
         while self.t < t_son - 1e-9:
             rate, vc = self._oran()
+            if self.grup and self.g_vs.any() and np.max(self._vg[self.g_vs]) > 2.0:
+                # tek ağ: art kaymada krip grubu hızı v_max'ı (1 m/yıl) aşınca fazlası hemen boşalır (sig_rahatla).
+                # Yapılmazsa küçük olaylar (M < 5) arasında hız 1e4 m/yıla çıkar, kararlılık adımı 1e-6 yıl
+                # tabanının altına düşer ve açık bağlaşım kendini besleyen kayma fırtınası üretir (29.11.2026:
+                # 1999 İzmit sonrası aynı 1 km hücreler günler içinde yüzlerce kez kırıldı).
+                self.sig_rahatla()
+                import time as _tm
+                if _tm.time() - getattr(self, "_tazele", 0.0) > 60:  # artımlı krip toplamının birikmiş hatası
+                    self._tazele = _tm.time()
+                    self._vc_uyg = self._g_krip_hizi(self._g_ort(self.S[self.ic]))[self.gid]
+                    self._Kcv = self.K.sutun_carp(self.ic, self._vc_uyg.astype(np.float32)).astype(np.float64)
+                rate, vc = self._oran()
             # kararlılık: sürtünmeli krip için A/(k v), ağdalı için t_M
             ic = self.ic
             vs = self.vs[ic]
