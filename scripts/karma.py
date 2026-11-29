@@ -48,20 +48,33 @@ def _ozet(m, kayit, ol, t0, t1, sure):
             "n_olay_model": len(m.olaylar), "sure_s": round(sure)}
 
 
+HARIC: list[str] = []
+EK = ""  # "_alan": fay boyunca değişen parametreler (alan_par)
+
+
+def _alan(ag):
+    if EK.startswith("_alan"):
+        from deprem.mekanik import alan_par
+        ag.alan_par = alan_par.hucre_parametreleri(ag.cells)
+        for k in HARIC:  # bu düğmeler literatür değerinde kalır
+            ag.alan_par.pop(k, None)
+    return ag
+
+
 def kaba(tohum):
-    f = TAB / f"karma_kaba_s{tohum}.json"
+    f = TAB / f"karma_kaba{EK}_s{tohum}.json"
     if f.exists():
         print("var:", f, flush=True)
         return
     t0 = time.time()
-    ag = oz.Ag(ROOT, "mta_kaba")
+    ag = _alan(oz.Ag(ROOT, "mta_kaba"))
     ol, _ = oz.cizelge(ag, ROOT, T_BAS, T_GECIS, EGITIM_BITIS, 3.0)
     ol = [o for o in ol if o.t < T_GECIS]
     m, kayit = oz.Kosu(ag, _th(), ol, tohum, 400.0, T_BAS, T_GECIS, EGITIM_BITIS).calistir()
     c = ag.cells
     d = pd.DataFrame({"kol": c.kol.to_numpy(), "x_km": c.x_km.to_numpy(), "z_km": c.z_km.to_numpy(),
                       "doluluk": oz.doluluk(m)})
-    d[np.isfinite(d.doluluk)].to_parquet(VERI / f"karma_doluluk_{int(T_GECIS)}_s{tohum}.parquet")
+    d[np.isfinite(d.doluluk)].to_parquet(VERI / f"karma_doluluk{EK}_{int(T_GECIS)}_s{tohum}.parquet")
     out = dict(_ozet(m, kayit, ol, T_BAS, T_GECIS, time.time() - t0), tohum=tohum, ag="mta_kaba")
     f.write_text(json.dumps(out, ensure_ascii=False, indent=1, default=float))
     print("yazıldı", f, round(time.time() - t0), "s", flush=True)
@@ -106,6 +119,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("adim", choices=["kaba", "tek"])
     ap.add_argument("--tohum", type=int, nargs="+", default=[1])
+    ap.add_argument("--haric", nargs="*", default=[], help="--alan ile: literatürde kalacak düğmeler")
+    ap.add_argument("--alan", action="store_true", help="pencere ayarlarını hücrelere yaz (fay boyunca değişen)")
     a = ap.parse_args()
+    ap_h = a.haric
+    if a.alan:
+        EK = "_alan" + ("_haric_" + "_".join(ap_h) if ap_h else "")
+        HARIC[:] = ap_h
     for s in a.tohum:
         (kaba if a.adim == "kaba" else tek)(s)

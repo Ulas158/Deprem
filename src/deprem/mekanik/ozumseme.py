@@ -306,10 +306,17 @@ def model_kur(ag: Ag, th: dict, seed: int) -> Model:
         ek = (c["kol"] == 0).to_numpy() & (lon >= SIG_KRIP_BOLGE[0]) & (lon <= SIG_KRIP_BOLGE[1]) & \
             (c["z_km"].to_numpy() < th["sig_krip_z"])
     q = termal.isi_akisi_derinlikten(D)
-    p = Parametreler(mu_eff=th["mu_eff"], dtau0=th["dtau0"], sigma_h=th["sigma_h"], eta_dyn=th["eta_dyn"],
-                     asiri=-th["kalan"], kayma_ref=th["kayma_ref"], sigma_grad=th["sigma_grad"],
-                     tM_ref=th["tM_ref"], krip_carpan=th["krip_carpan"], isi_akisi=q,
-                     zayif=th.get("zayif", 0.0), a_rs=th.get("a_rs", 0.0),
+    # fay boyunca değişen parametreler (alan_par.hucre_parametreleri): ag.alan_par varsa hücre başına dizi
+    ap = getattr(ag, "alan_par", None)
+
+    def val(k, vars_=0.0):
+        if ap is not None and k in ap:
+            return ap[k]
+        return th.get(k, vars_)
+    p = Parametreler(mu_eff=th["mu_eff"], dtau0=val("dtau0"), sigma_h=val("sigma_h"), eta_dyn=val("eta_dyn"),
+                     asiri=-val("kalan"), kayma_ref=val("kayma_ref"), sigma_grad=val("sigma_grad"),
+                     tM_ref=val("tM_ref"), krip_carpan=val("krip_carpan"), isi_akisi=q,
+                     zayif=th.get("zayif", 0.0), a_rs=val("a_rs"),
                      v_pl=v, seed=seed, mu_kayma=MU_YENI)
     m = Model(c, None, None, p, ek_krip=ek, K=ag.K(th["mu_eff"]))
     m.tM_adim_alt = 0.05
@@ -766,11 +773,11 @@ def doluluk(m: Model) -> np.ndarray:
 
 def _yama_kaymasi(m: Model, ii: np.ndarray, f: float) -> np.ndarray:
     F = ii[m.vw[ii]]
-    target = -m.p.asiri * m.dtau[F]
+    target = -(m.p.asiri[F] if np.ndim(m.p.asiri) else m.p.asiri) * m.dtau[F]
     F = F[m.S[F] > target]
     if len(F) == 0:
         return F, np.zeros(0)
-    target = -m.p.asiri * m.dtau[F]
+    target = -(m.p.asiri[F] if np.ndim(m.p.asiri) else m.p.asiri) * m.dtau[F]
     Kff = np.asarray(m.K[np.ix_(F, F)], dtype=np.float64)
     x = np.linalg.solve(Kff, -(m.S[F] - target))
     return F, np.maximum(x, 0.0) * f
@@ -946,7 +953,15 @@ class Kosu:
         for i in range(i0, len(self.ol)):
             o = self.ol[i]
             n0 = len(m.olaylar)
-            m.ilerle(o.t)
+            if self.kayit_yolu is None:
+                m.ilerle(o.t)
+            else:  # uzun aralıkta da ara kayıt (tek ağda bir artçı fırtınası saatler sürebilir)
+                while m.t < o.t:
+                    m.ilerle(min(o.t, m.t + 0.002))
+                    if time.time() - son_yaz > 600:
+                        self.ara_kayit(m, i, kayit)
+                        son_yaz = time.time()
+                        print(f"ara kayıt {i}/{len(self.ol)} t={m.t:.4f} model olay={len(m.olaylar)}", flush=True)
             ad = self.ad[i]
             if o.tip != "dis" and len(ad.p) == 0:
                 continue  # bütün konum adayları ağ dışında

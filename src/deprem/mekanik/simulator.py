@@ -493,7 +493,7 @@ class Model:
         target_all = target_taban
         cozuldu = 0
         alt = None  # tek ağ: büyük kırılmada kısıtlı işleç (bir kez kurulur)
-        rs = p.a_rs > 0
+        rs = bool(np.any(np.asarray(p.a_rs) > 0))
         if rs:
             if not hasattr(self, "_Asig"):
                 sig = np.minimum(p.sigma_grad * np.maximum(self.z, 0.5), p.sigma_cap)
