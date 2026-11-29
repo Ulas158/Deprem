@@ -73,11 +73,21 @@ def kos(arg):
     # gözlenen en büyük depremden 0,5 büyük kendiliğinden deprem
     mmax = max([o.mw for o in ol if o.t <= t_son and o.tip == "kucuk"] + [3.0])
     sahte = [e["t"] for e in m.olaylar if not e.get("zorla") and e["mw"] > mmax + 0.5 and e["t"] <= t_son]
-    return {"h": dict(zip(d.t.round(6), np.minimum(mut, TAVAN))), "sahte": sahte}
+    return {"h": dict(zip(d.t.round(6), np.minimum(mut, TAVAN))), "dT": dict(zip(d.t.round(6), d.dT.fillna(0.0))),
+            "sahte": sahte}
+
+
+def anlamli(r, tlar, esik):
+    """Yalnız önceki depremden bu yana > 2 × pay süre geçmiş depremler. Kümelenmiş (art arda) depremlerde
+    önceki depremden sonraki süre çok kısa olduğundan ±pay içinde tutturmak kendiliğinden olur (şans ~%100);
+    asıl beceri, sessiz bir dönemden sonra gelen depremin zamanını bulmaktır."""
+    return [t for t in tlar if r["dT"].get(round(t, 6), 0.0) > 2 * esik]
 
 
 def olc(r, tlar, esik):
-    """(puan, tutan, yanlış alarm): puan = ortalama zaman hatası (yıl) + yanlış alarm başına CEZA yıl."""
+    """(puan, tutan, yanlış alarm): puan = ortalama zaman hatası (yıl) + yanlış alarm başına CEZA yıl.
+    Yalnız anlamlı (sessiz dönem sonrası) depremler sayılır."""
+    tlar = anlamli(r, tlar, esik)
     v = np.array([r["h"].get(round(t, 6), TAVAN) for t in tlar])
     ns = len(r["sahte"])
     return float(v.mean()) + CEZA * ns / max(len(tlar), 1), int((v <= esik).sum()), ns
@@ -138,7 +148,7 @@ def egit(args):
         if "hata" in r:
             break
         F, n_tut, n_s = olc(r, pre, args.esik)
-        yeni = [t for t in tlar[k - args.blok:k] if r["h"].get(round(t, 6), TAVAN) > args.esik]
+        yeni = [t for t in anlamli(r, tlar[k - args.blok:k], args.esik) if r["h"].get(round(t, 6), TAVAN) > args.esik]
         yeni_sahte = [t for t in r["sahte"] if t > (tlar[k - args.blok - 1] if k - args.blok > 0 else -1e9)]
         F0, kabul, sig = F, 0, args.adim
         sira = k // args.blok
@@ -159,11 +169,11 @@ def egit(args):
             u, F, n_tut, n_s = iyi
             kabul += 1
         rec = {"k": k, "t": t_son, "u": list(map(float, u)), "th": oz.birim_to_theta(u, PAR), "F_once": F0,
-               "F": F, "tutan": n_tut, "n": k, "yanlis_alarm": n_s, "yeni_tutmayan": len(yeni),
+               "F": F, "tutan": n_tut, "n": k, "n_anlamli": len(anlamli(r, pre, args.esik)), "yanlis_alarm": n_s, "yeni_tutmayan": len(yeni),
                "yeni_yanlis_alarm": len(yeni_sahte), "kabul": kabul, "kaynak": kay}
         with open(log, "a") as fh:
             fh.write(json.dumps(rec) + "\n")
-        print(f"{args.ag} {k}/{len(tlar)} t={t_son:.2f} hata {F0:.3f}->{F:.3f} tutan {n_tut}/{k} yanlış {n_s} kabul {kabul}", flush=True)
+        print(f"{args.ag} {k}/{len(tlar)} t={t_son:.2f} hata {F0:.3f}->{F:.3f} tutan {n_tut}/{len(anlamli(r, pre, args.esik))} (anlamlı; toplam {k}) yanlış {n_s} kabul {kabul}", flush=True)
     pool.close()
     (oz.KALICI / f"bitti_ileri_geri_{args.ag}{args.ek}").write_text(json.dumps({"k": len(tlar)}))
     sinav(args)
@@ -179,12 +189,15 @@ def sinav(args):
         r = M.degerlendir("kucuk", args.ag, th, 1, sinav=True)
         d = pd.DataFrame(r["kayit"])
         d = d[(d.puan == "sinav") & (d.tip == "kucuk")]
-        mut = np.where(d.zaman_hata < 3, d.zaman_hata * d.dT, np.inf)  # yıl
-        dT = d.dT.to_numpy()
+        mut_h = np.where(d.zaman_hata < 3, d.zaman_hata * d.dT, np.inf)  # yıl
+        dT_h = d.dT.fillna(0).to_numpy()
         for etik, w in [("1gun", 1 / 365.25), ("1ay", 1 / 12), ("1yil", 1.0)]:
-            out[f"{ad}_tuttu_{etik}"] = float(np.mean(mut <= w)) if len(d) else None
-            # şans: aynı aralıkta (önceki depremden sonra dT boyunca) rastgele zaman tahmini
-            out[f"sans_{etik}"] = float(np.mean(np.minimum(2 * w / np.maximum(dT, 1e-9), 1.0))) if len(d) else None
+            for alt, m_ in (("hepsi", np.ones(len(d), bool)), ("anlamli", dT_h > 2 * w)):
+                mut, dT = mut_h[m_], dT_h[m_]
+                out[f"{ad}_{alt}_tuttu_{etik}"] = float(np.mean(mut <= w)) if len(mut) else None
+                # şans: önceki depremden sonra dT boyunca rastgele zaman tahmini
+                out[f"sans_{alt}_{etik}"] = float(np.mean(np.minimum(2 * w / np.maximum(dT, 1e-9), 1.0))) if len(mut) else None
+                out[f"n_{alt}_{etik}"] = int(m_.sum())
         out[f"{ad}_medyan_goreli_hata"] = float(np.median(np.minimum(d.zaman_hata.fillna(3), 3))) if len(d) else None
         out["n_sinav"] = int(len(d))
     (oz.KALICI / f"sinav_ileri_geri_{args.ag}{args.ek}.json").write_text(json.dumps(out, indent=1))
