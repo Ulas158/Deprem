@@ -975,6 +975,7 @@ class Kosu:
             if self.kayit_yolu is not None and time.time() - son_yaz > 600:
                 self.ara_kayit(m, i + 1, kayit)
                 son_yaz = time.time()
+                print(f"ara kayıt {i + 1}/{len(self.ol)} t={m.t:.1f} model olay={len(m.olaylar)}", flush=True)
         m.ilerle(self.t_son)
         self.kayit = kayit
         return m, kayit

@@ -72,7 +72,9 @@ class SeyrekK:
         out = np.asarray(self.N[:, idx] @ d, dtype=np.float32).ravel() if len(idx) else np.zeros(self.n, np.float32)
         t = self.tam[idx]
         if t.any():
-            out[self.I] += d[t] @ self.TT[self.yer[idx[t]]]
+            r, dt_ = self.yer[idx[t]], d[t]
+            for a in range(0, len(r), 2048):  # parça parça: çok büyük kümede satır kopyası belleği taşırmasın
+                out[self.I] += dt_[a:a + 2048] @ self.TT[r[a:a + 2048]]
         out += self._uzak(idx, d.astype(float)).astype(np.float32)
         return out
 
@@ -107,6 +109,10 @@ class SeyrekK:
         U[np.ix_(ta, tb)] = 0.0
         return out + U
 
+    def alt_islec(self, F):
+        """K_FF'nin bir kez kurulan kısıtlı işleci (büyük kırılmada GMRES için; her çarpımda 10 GB okumayı önler)."""
+        return AltIslec(self, F)
+
     # ---------------------------------------------------------------- dizinleme
     def __getitem__(self, key):
         if isinstance(key, tuple) and len(key) == 2:
@@ -125,3 +131,52 @@ class _Sutunlar:
 
     def __matmul__(self, d):
         return self.K.sutun_carp(self.idx, d)
+
+
+class AltIslec:
+    """y (F üzerinde kayma) -> (K y)[F]. Yakın: seyrek F×F; tam: yoğun F_t×F_t (float32, bir kez okunur);
+    uzak: kaba kaynak toplamı x ince alıcı (KfiT[cs][:, F]). sutun_carp(F, y)[F] ile aynı sonucu verir."""
+
+    def __init__(self, K: SeyrekK, F):
+        F = np.asarray(F)
+        self.F, self.n = F, len(F)
+        self.Nff = K.N[:, F][F, :].tocsr()
+        self.tF = K.tam[F]
+        Ti = K.yer[F[self.tF]]
+        self.TB = None
+        if len(Ti):
+            o = np.argsort(Ti)
+            Ts = Ti[o]
+            TB = np.empty((len(Ti), len(Ti)), np.float32)
+            for a in range(0, len(Ts), 1024):
+                satir = np.asarray(K.TT[Ts[a:a + 1024]], np.float32)  # sıralı okuma
+                TB[o[a:a + 1024]] = satir[:, Ti]
+            self.TB = TB
+        cs, self.inv = np.unique(K.cm[F], return_inverse=True)
+        self.Acs = K.Ac[cs]
+        self.aF = K.a[F]
+        if K.KfiT is not None:
+            self.Kc = np.asarray(K.KfiT[np.ix_(cs, F)], np.float32)  # tam satırları kopyalamadan
+            self.kaba = False
+        else:
+            self.Kc = np.asarray(K.Kf[np.ix_(cs, cs)], np.float32)  # [kaba alıcı, kaba kaynak]
+            self.kaba = True
+        self.ncs = len(cs)
+
+    def carp(self, y):
+        y = np.asarray(y, np.float32)
+        out = np.asarray(self.Nff @ y, np.float32).ravel()
+        if self.TB is not None:
+            out[self.tF] += y[self.tF] @ self.TB
+        p = self.aF * y
+        p_hep = (np.bincount(self.inv, p, minlength=self.ncs) / self.Acs).astype(np.float32)
+        p_dis = (np.bincount(self.inv, np.where(self.tF, 0.0, p), minlength=self.ncs) / self.Acs).astype(np.float32)
+        if self.kaba:
+            u = (self.Kc @ p_hep)[self.inv]
+            if self.tF.any():
+                u[self.tF] = (self.Kc @ p_dis)[self.inv[self.tF]]
+        else:
+            u = p_hep @ self.Kc
+            if self.tF.any():
+                u[self.tF] = p_dis @ self.Kc[:, self.tF]
+        return out + u

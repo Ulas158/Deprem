@@ -309,6 +309,11 @@ class Model:
                     lim = min(lim, self.krip_dt * np.min(tmv))
             dt = min(max_dt, lim, self.dt_prev * 1.6, t_son - self.t)
             dt = max(dt, 1e-6)
+            if self.seyrek:  # tek ağ: uzun koşularda ilerleme izi (5 dakikada bir)
+                import time as _tm
+                if _tm.time() - getattr(self, "_iz", 0.0) > 300:
+                    self._iz = _tm.time()
+                    print(f"  [model] t={self.t:.3f} dt={dt:.2e} olay={len(self.olaylar)}", flush=True)
             # adım içinde yükleme hızı donuk; kırılmalar analitik zamanlarında işlenir
             kalan = dt
             buyuk = False
@@ -423,15 +428,26 @@ class Model:
             ic, gid = self.ic, self.gid
             gv = self.g_vs
             lim = self.g_Sref + self.g_A * np.log(v_max / self.g_vpl)
+            # yineleme boyunca yalnız krip hücrelerinin gerilmesi okunur: kısıtlı işleçle (bir kez kurulur)
+            # güncellenir; kilitli hücrelere toplam etki sonda tek seferde tam hesapla eklenir (sonuç aynı)
+            if getattr(self, "_alt_ic", None) is None:
+                self._alt_ic = self.K.alt_islec(ic)
+            top = np.zeros(len(ic))
             for _ in range(50):
                 ex = self._g_ort(self.S[ic]) - lim
                 j = gv & (ex > 0)
                 if not j.any():
                     break
-                d = np.where(j, ex / self.g_k, 0.0)
-                hc = j[gid]
-                self.S += self.K.sutun_carp(ic[hc], d[gid][hc].astype(np.float32)).astype(np.float64)
-                self.slip[ic[hc]] += d[gid][hc]
+                d = np.where(j, ex / self.g_k, 0.0)[gid]
+                self.S[ic] += self._alt_ic.carp(d.astype(np.float32))
+                self.slip[ic] += d
+                top += d
+            nz = np.flatnonzero(top)
+            if len(nz):
+                tam = self.K.sutun_carp(ic[nz], top[nz].astype(np.float32)).astype(np.float64)
+                dis = np.ones(self.n, bool)
+                dis[ic] = False
+                self.S[dis] += tam[dis]
             return
         ic = self.ic[self.vs[self.ic]]
         if len(ic) == 0:
@@ -476,6 +492,7 @@ class Model:
         target_taban = -p.asiri * self.dtau
         target_all = target_taban
         cozuldu = 0
+        alt = None  # tek ağ: büyük kırılmada kısıtlı işleç (bir kez kurulur)
         rs = p.a_rs > 0
         if rs:
             if not hasattr(self, "_Asig"):
@@ -484,57 +501,96 @@ class Model:
                 r0 = np.where(self.vw, self.r0, np.nan)
                 self._r = np.maximum(self.r0, 0.1 * np.nanmedian(r0[r0 > 0]))
             t0 = np.maximum(thr - S0, 0.0) / self._r
-        while it < 600:
-            if p.zayif > 0:
-                # kaydıkça zayıflama: hücrenin kendi kayması arttıkça indiği düzey düşer
-                target_all = target_taban - p.zayif * self.dtau * np.minimum(d_ev / p.kayma_ref, 1.0)
-            if fail.any():
-                idx = np.flatnonzero(fail)
-                d = np.maximum((self.S[idx] - target_all[idx]) / self.kself[idx], 0.0)
-                d_ev[idx] += d
-                self.S += self.K[:, idx] @ d.astype(np.float32)
-                np.maximum.at(grid, (kb[idx], zb[idx]), d_ev[idx])
-            # kırık ucundaki dinamik gerilme yığması: 2 km komşuluktaki en büyük
-            # kaymayla orantılı (büyük kırık daha güçlü iter, ince şerit itmez)
-            w = np.minimum(maximum_filter(grid, size=fs)[kb, zb] / p.kayma_ref, 1.0)
-            kayan = d_ev > 0
-            if zorla:
-                yeni = np.zeros(self.n, bool)
-            else:
-                yeni = self._yeni(ok, kayan, thr, S0, w, t0 if rs else None)
-            if not yeni.any():
-                # büyüme durdu: kırılan alanın tamamında gerilmeyi dinamik sürtünme düzeyine
-                # indiren kaymayı tam çöz (yarı-statik çatlak; Jacobi'nin yavaş yakınsamasını atlar)
-                F = np.flatnonzero(kayan & ok)
-                if len(F) == 0 or cozuldu >= 3:
-                    break
-                for _ in range(3):
-                    if self.seyrek and len(F) > 3000:
-                        x = _iteratif_coz(lambda y, F=F: self.K.sutun_carp(F, y)[F].astype(float),
-                                          -(self.S[F] - target_all[F]), self.kself[F])
+        bolge = None  # tek ağ: büyük kırılmada gerilme yalnız kırık çevresinde güncellenir
+        while True:
+            while it < 600:
+                if p.zayif > 0:
+                    # kaydıkça zayıflama: hücrenin kendi kayması arttıkça indiği düzey düşer
+                    target_all = target_taban - p.zayif * self.dtau * np.minimum(d_ev / p.kayma_ref, 1.0)
+                if fail.any():
+                    idx = np.flatnonzero(fail)
+                    d = np.maximum((self.S[idx] - target_all[idx]) / self.kself[idx], 0.0)
+                    d_ev[idx] += d
+                    bolge = _Bolge.guncelle(self, bolge, ok, idx, d_ev)
+                    if bolge is not None:
+                        alt = None  # çözümde bolge.alt kullanılır; eski işleç bellekte kalmasın
+                    if bolge is not None:
+                        bolge.ekle(self, idx, d)
                     else:
-                        Kff = np.asarray(self.K[np.ix_(F, F)], dtype=np.float64)
-                        x = np.linalg.solve(Kff, -(self.S[F] - target_all[F]))
-                    neg = x < 0
-                    if not neg.any() or neg.all():
-                        break
-                    if _ < 2:  # son turda F'yi kırpma: x ile F aynı boyda kalmalı
-                        F = F[~neg]
-                x = np.maximum(x, 0.0)
-                d_ev[F] += x
-                self.S += self.K[:, F] @ x.astype(np.float32)
-                np.maximum.at(grid, (kb[F], zb[F]), d_ev[F])
-                cozuldu += 1
+                        self.S += self.K[:, idx] @ d.astype(np.float32)
+                    np.maximum.at(grid, (kb[idx], zb[idx]), d_ev[idx])
+                # kırık ucundaki dinamik gerilme yığması: 2 km komşuluktaki en büyük
+                # kaymayla orantılı (büyük kırık daha güçlü iter, ince şerit itmez)
                 w = np.minimum(maximum_filter(grid, size=fs)[kb, zb] / p.kayma_ref, 1.0)
                 kayan = d_ev > 0
                 if zorla:
-                    break
-                yeni = self._yeni(ok, kayan, thr, S0, w, t0 if rs else None)
+                    yeni = np.zeros(self.n, bool)
+                else:
+                    yeni = self._yeni(ok, kayan, thr, S0, w, t0 if rs else None)
+                    if bolge is not None:
+                        yeni &= bolge.pos >= 0
                 if not yeni.any():
-                    break
-            # kaymaya başlamış hücre, gerilmesi dinamik düzeyin üstünde kaldıkça kaymayı sürdürür
+                    # büyüme durdu: kırılan alanın tamamında gerilmeyi dinamik sürtünme düzeyine
+                    # indiren kaymayı tam çöz (yarı-statik çatlak; Jacobi'nin yavaş yakınsamasını atlar)
+                    F = np.flatnonzero(kayan & ok)
+                    if len(F) == 0 or cozuldu >= 3:
+                        break
+                    for _ in range(3):
+                        if self.seyrek and len(F) > 3000:
+                            if bolge is not None:
+                                alt = bolge.alt
+                            if alt is None or not np.isin(F, alt.F).all():
+                                alt = self.K.alt_islec(F)
+                            if len(F) == alt.n:
+                                carp = lambda y: alt.carp(y).astype(float)
+                            else:  # F, kurulmuş kümenin alt kümesi: dışarısı sıfır kaymayla aynı işleç
+                                yer = np.searchsorted(alt.F, F)
+                                def carp(y, yer=yer):
+                                    z = np.zeros(alt.n, np.float32)
+                                    z[yer] = y
+                                    return alt.carp(z)[yer].astype(float)
+                            x = _iteratif_coz(carp, -(self.S[F] - target_all[F]), self.kself[F])
+                        else:
+                            Kff = np.asarray(self.K[np.ix_(F, F)], dtype=np.float64)
+                            x = np.linalg.solve(Kff, -(self.S[F] - target_all[F]))
+                        neg = x < 0
+                        if not neg.any() or neg.all():
+                            break
+                        if _ < 2:  # son turda F'yi kırpma: x ile F aynı boyda kalmalı
+                            F = F[~neg]
+                    x = np.maximum(x, 0.0)
+                    d_ev[F] += x
+                    if bolge is not None:
+                        bolge.ekle(self, F, x)
+                    else:
+                        self.S += self.K[:, F] @ x.astype(np.float32)
+                    np.maximum.at(grid, (kb[F], zb[F]), d_ev[F])
+                    cozuldu += 1
+                    w = np.minimum(maximum_filter(grid, size=fs)[kb, zb] / p.kayma_ref, 1.0)
+                    kayan = d_ev > 0
+                    if zorla:
+                        break
+                    yeni = self._yeni(ok, kayan, thr, S0, w, t0 if rs else None)
+                    if bolge is not None:
+                        yeni &= bolge.pos >= 0
+                    if not yeni.any():
+                        break
+                # kaymaya başlamış hücre, gerilmesi dinamik düzeyin üstünde kaldıkça kaymayı sürdürür
+                fail = yeni | (kayan & ok & (self.S > target_all + 0.02 * self.dtau))
+                it += 1
+            if bolge is None:
+                break
+            # bölge dışına biriken etkiyi tam hesapla yansıt; dışarıda yeni kırılan hücre varsa sürdür
+            bolge.bosalt(self)
+            bolge = None
+            kayan = d_ev > 0
+            w = np.minimum(maximum_filter(grid, size=fs)[kb, zb] / p.kayma_ref, 1.0)
+            if zorla or it >= 600:
+                break
+            yeni = self._yeni(ok, kayan, thr, S0, w, t0 if rs else None)
+            if not yeni.any():
+                break
             fail = yeni | (kayan & ok & (self.S > target_all + 0.02 * self.dtau))
-            it += 1
         self.slip += d_ev
         if rs:
             # kaymayan kilitli hücreler: basamak Dieterich kuralıyla kalan süreye çevrilir; S, aynı kalan
@@ -593,11 +649,58 @@ class Model:
                              "doluluk": g.apply(lambda d: np.average(d.f, weights=d.w)).to_numpy()})
 
 
-def _iteratif_coz(carp, b, kself, tol=1e-6, maxiter=400):
+class _Bolge:
+    """Tek ağda büyük kırılma: Jacobi adımlarında gerilme yalnız kırığın ±PAY km çevresindeki kilitli
+    hücrelerde (kısıtlı işleçle, tam) güncellenir; dışarıya etki birikir ve bölge değişince ya da kırılma
+    bitince tek seferde tam hesapla eklenir. Sonuç, her adımda her yeri güncellemekle aynıdır
+    (dışarıdaki hücreler bu sürede okunmaz; bitişte dışarıda yeni kırılan çıkarsa kırılma sürer)."""
+    ESIK, PAY, KENAR = 2000, 15.0, 5.0  # bellek: bölge ~±15 km (15 GB sınırı)
+
+    def __init__(self, m, ok, kayan):
+        x = m.x
+        self.lo, self.hi = x[kayan].min() - self.PAY, x[kayan].max() + self.PAY
+        self.R = np.flatnonzero(ok & (x >= self.lo) & (x <= self.hi))
+        self.pos = np.full(m.n, -1)
+        self.pos[self.R] = np.arange(len(self.R))
+        self.alt = m.K.alt_islec(self.R)
+        self.bek = np.zeros(m.n)
+
+    @classmethod
+    def guncelle(cls, m, b, ok, idx, d_ev):
+        if not m.seyrek:
+            return None
+        kayan = np.flatnonzero(d_ev > 0)
+        if b is None:
+            return cls(m, ok, kayan) if len(kayan) > cls.ESIK else None
+        xi = m.x[np.union1d(idx, kayan)]
+        if (b.pos[idx] >= 0).all() and xi.min() >= b.lo + cls.KENAR and xi.max() <= b.hi - cls.KENAR:
+            return b
+        b.bosalt(m)
+        b.alt = None  # yenisi kurulmadan eskisinin belleği boşalsın
+        del b
+        return cls(m, ok, kayan)
+
+    def ekle(self, m, idx, d):
+        z = np.zeros(len(self.R), np.float32)
+        np.add.at(z, self.pos[idx], np.asarray(d, np.float32))
+        m.S[self.R] += self.alt.carp(z)
+        np.add.at(self.bek, idx, d)
+
+    def bosalt(self, m):
+        F = np.flatnonzero(self.bek)
+        if len(F):
+            tam = m.K.sutun_carp(F, self.bek[F].astype(np.float32))
+            dis = self.pos < 0
+            m.S[dis] += tam[dis]
+        self.bek[:] = 0.0
+
+
+def _iteratif_coz(carp, b, kself, tol=1e-5, maxiter=20):
     """Büyük kümelerde K_FF x = b (tek ağ): köşegen önkoşullu GMRES; yoğun çözüm belleğe sığmaz."""
     from scipy.sparse.linalg import LinearOperator, gmres
     n = len(b)
     A = LinearOperator((n, n), matvec=lambda y: carp(np.asarray(y, float)), dtype=float)
     M = LinearOperator((n, n), matvec=lambda y: -np.asarray(y) / np.maximum(kself, 1e-30), dtype=float)  # K köşegeni = -kself
-    x, _ = gmres(A, b, M=M, rtol=tol, maxiter=maxiter, restart=60)
+    # işleç float32: göreli kalan ~1e-6 altına inemez; 1e-5 (kırılmada ~0,001 bar) yeterli ve yakınsar
+    x, _ = gmres(A, b, M=M, rtol=tol, maxiter=maxiter, restart=100)
     return x
