@@ -94,6 +94,7 @@ def baslangic_theta() -> dict:
 # ------------------------------------------------------------------ ağlar
 # büyük ağlar: ad -> data/ altındaki klasör. "mta_*": MTA Türkiye Diri Fay Haritası 2026 izi (mta.py)
 AG_KLASOR = {"kaba": "mekanik_v2_kaba", "tam": "mekanik_v2", "mta_kaba": "mekanik_mta_kaba", "mta": "mekanik_mta"}
+TEK_MU_EFF = 0.4  # tek ağın matrisi bu değerle kuruldu (scripts/tek_ag.py)
 
 
 class Ag:
@@ -102,7 +103,15 @@ class Ag:
 
     def __init__(self, root: Path, ad: str):
         self.root, self.ad = Path(root), ad
-        if ad in AG_KLASOR:
+        if ad == "tek":
+            # tek ağ (Ulaş): bütün fay 200 m - 1 km sabit hücreler; sıkıştırılmış etkileşim (seyrek.py)
+            d = self.root / "data" / "mekanik_tek"
+            self.cells = pd.read_parquet(d / "hucreler.parquet")
+            self.Kt = self.Kn = None
+            self.d90 = pd.read_csv(self.root / "data" / "mekanik_mta_kaba" / "d90_profil.csv")
+            self.yerel = None
+            self._seyrek = d
+        elif ad in AG_KLASOR:
             d = self.root / "data" / AG_KLASOR[ad]
             self.cells = pd.read_parquet(d / "hucreler.parquet")
             self.Kt = np.load(d / "K_tau.npy", mmap_mode="r")
@@ -118,6 +127,12 @@ class Ag:
         self.h = float(np.median(self.cells.loc[self.cells.katman == "kabuk", "W_km"]))
 
     def K(self, mu_eff: float):
+        if getattr(self, "_seyrek", None) is not None:
+            if "tek" not in self._K:
+                from .seyrek import SeyrekK
+                self._K["tek"] = SeyrekK(self._seyrek, self.cells.alan_m2.to_numpy(),
+                                         bellek=os.environ.get("DEPREM_TEK_BELLEK", "0") == "1")
+            return self._K["tek"]
         key = 0.0 if self.Kn is None else round(mu_eff, 3)
         if key not in self._K:
             self._K.clear()
@@ -275,6 +290,8 @@ def levha_hizi(ag: Ag, v_marmara: float) -> np.ndarray:
 
 
 def model_kur(ag: Ag, th: dict, seed: int) -> Model:
+    if ag.ad == "tek":
+        th = {**th, "mu_eff": TEK_MU_EFF}
     c = ag.cells
     lon = c["lon"].to_numpy()
     if ag.yerel is not None and GEOMETRI == "mta":

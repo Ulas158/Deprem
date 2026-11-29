@@ -54,6 +54,9 @@ def dieterich_sure(t0, dtau, Asig, r):
         return ta * np.logaddexp(0.0, x - y + np.log1p(-np.exp(-x)))
 
 
+KRIP_TOL = 0.01  # tek ağ: krip hızı artımlı güncelleme payı (levha hızının oranı)
+
+
 @dataclass
 class Parametreler:
     mu_eff: float = 0.4            # efektif sürtünme (Coulomb)
@@ -165,7 +168,7 @@ class Model:
 
     # ------------------------------------------------------------- durum
     def durum(self):
-        return {k: getattr(self, k).copy() for k in ("S", "S_ref", "slip", "v", "S_fail", "dtau", "son_kendi")
+        return {k: getattr(self, k).copy() for k in ("S", "S_ref", "slip", "v", "S_fail", "dtau", "son_kendi", "_vc_uyg", "_Kcv")
                 if hasattr(self, k)} | {"t": self.t, "dt_prev": self.dt_prev}
 
     def yukle(self, d):
@@ -197,6 +200,19 @@ class Model:
     def _oran(self):
         vc = self._krip_hizi(self.S)
         self.v[self.ic] = vc
+        if self.seyrek:
+            # tek ağ: krip katkısı artımlı güncellenir. Yalnız hızı uygulanan değerden belirgin
+            # (> KRIP_TOL × levha hızı) değişen krip hücrelerinin sütunları çarpılır; diğerlerinin
+            # hatası hücre başına bu payla sınırlı (bütün krip hücreleri her adımda çarpılmaz).
+            if not hasattr(self, "_vc_uyg"):
+                self._vc_uyg = np.zeros(len(self.ic))
+                self._Kcv = np.zeros(self.n)
+            d = vc - self._vc_uyg
+            sec = np.abs(d) > KRIP_TOL * np.maximum(self.v_pl[self.ic], 1e-3)
+            if sec.any():
+                self._Kcv += self.K.sutun_carp(self.ic[sec], d[sec]).astype(np.float64)
+                self._vc_uyg[sec] = vc[sec]
+            return self.r0 + self._Kcv, vc
         rate = self.r0 + self.Kc @ vc.astype(np.float32)
         return rate, vc
 
