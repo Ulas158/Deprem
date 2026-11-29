@@ -292,7 +292,7 @@ class Model:
                 # 1999 İzmit sonrası aynı 1 km hücreler günler içinde yüzlerce kez kırıldı).
                 self.sig_rahatla()
                 import time as _tm
-                if _tm.time() - getattr(self, "_tazele", 0.0) > 60:  # artımlı krip toplamının birikmiş hatası
+                if _tm.time() - getattr(self, "_tazele", 0.0) > 600:  # artımlı krip toplamının birikmiş hatası
                     self._tazele = _tm.time()
                     self._vc_uyg = self._g_krip_hizi(self._g_ort(self.S[self.ic]))[self.gid]
                     self._Kcv = self.K.sutun_carp(self.ic, self._vc_uyg.astype(np.float32)).astype(np.float64)
