@@ -68,3 +68,16 @@ bütün dönemde sabit tutulur. Artçı ayıklama: Gardner–Knopoff (1974) penc
 - Sürekli kayıtlarda yapay zekâ ile yeni deprem bulma bu ilk turda tüm 18 yıl için yapılmaz
   (yaklaşık 20 TB indirme). İlk tur katalogdaki olayların dalga biçimlerini kullanır; yapay zekâ
   tespiti ikinci turda seçili dönemlere uygulanır ve o tur ayrı bir ön kayıt alır.
+
+## Değişiklik 1 (30 Kasım 2026, herhangi bir gösterge hesaplanmadan önce)
+
+- **Katalog EMSC yerine ISC FDSN olay servisi (tüm ajanslar, ISC'nin tercih ettiği çözüm).** Neden:
+  EMSC kataloğu bu bölgede 2013–2024 arasında yılda yalnız 40–220 olay veriyor, ISC aynı dönemde
+  1,5–3 kat fazla (çoğu KOERI çözümü) ve 2008–2026'yı kesintisiz kapsıyor. AFAD'ın kendi servisi bu
+  ortamdan boş yanıt döndürüyor; KOERI'nin web kataloğuna erişim yok. Karar yalnız yıllık olay
+  sayılarına bakılarak verildi; hiçbir gösterge veya hedef öncesi pencere incelenmedi.
+- **Yinelenen kayıtlar:** origin zamanları 20 s içinde ve 30 km içinde olan iki kayıt aynı deprem sayılır
+  (KOERI çözümü tercih edilir). Tekrarlayan deprem çiftlerinde zaman farkı en az 1 saat olmalı.
+- Bilinen bir sınır: 2012 öncesi büyüklükler sonraki yıllara göre sistematik olarak yüksek
+  (farklı büyüklük türleri). I1 ve I3 oranları kendi geçmişine göre olduğu için bu kısmen dengelenir;
+  I2 için 2012 civarı eğitimde yapay bir b-değeri sıçraması görülebilir. Kural değiştirilmedi.
