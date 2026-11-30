@@ -953,10 +953,11 @@ class Kosu:
         for i in range(i0, len(self.ol)):
             o = self.ol[i]
             n0 = len(m.olaylar)
+            self._anlik_al(m, o.t)
             if self.kayit_yolu is None:
                 m.ilerle(o.t)
             else:  # uzun aralıkta da ara kayıt (tek ağda bir artçı fırtınası saatler sürebilir)
-                while m.t < o.t:
+                while m.t < o.t - 1e-9:
                     m.ilerle(min(o.t, m.t + 0.002))
                     if time.time() - son_yaz > 600:
                         self.ara_kayit(m, i, kayit)
@@ -991,9 +992,20 @@ class Kosu:
                 self.ara_kayit(m, i + 1, kayit)
                 son_yaz = time.time()
                 print(f"ara kayıt {i + 1}/{len(self.ol)} t={m.t:.1f} model olay={len(m.olaylar)}", flush=True)
+        self._anlik_al(m, self.t_son)
         m.ilerle(self.t_son)
         self.kayit = kayit
         return m, kayit
+
+    def _anlik_al(self, m, t_kadar):
+        """İsteğe bağlı: self.anlik_t içindeki anlarda doluluk fotoğrafı (self.anliklar[t])."""
+        if not hasattr(self, "anliklar"):
+            self.anliklar = {}
+        for ts in getattr(self, "anlik_t", ()):
+            if ts in self.anliklar or ts > t_kadar or ts < m.t - 1e-9:
+                continue
+            m.ilerle(ts)
+            self.anliklar[ts] = doluluk(m).copy()
 
     def ara_kayit(self, m, i, kayit):
         # yeni bir olaya geçildiyse önceki kaydı sakla (son 3): bozuk bir kesimden geri dönülebilsin
