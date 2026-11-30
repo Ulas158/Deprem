@@ -85,7 +85,7 @@ def _saniye(t: pd.Series) -> np.ndarray:
 
 
 def _np_zaman(t: pd.Series) -> np.ndarray:
-    return pd.to_datetime(t, utc=True).dt.tz_convert(None).to_numpy().astype("datetime64[ns]")
+    return pd.to_datetime(t, utc=True, format="ISO8601").dt.tz_convert(None).to_numpy().astype("datetime64[ns]")
 
 
 def _uzaklik_km(lat1, lon1, lat2, lon2):
@@ -223,14 +223,15 @@ def _en_buyuk_cc(a, b, fs=50.0, kayma_s=2.0):
     k = int(kayma_s * fs)
     sab = b[k: k + int(10 * fs)]
     sab = (sab - sab.mean()) / (sab.std() * len(sab) + 1e-20)
-    en = 0.0
-    for s in range(0, 2 * k + 1):
-        p = a[s: s + len(sab)]
-        if len(p) < len(sab):
-            break
-        cc = float(np.dot(sab, (p - p.mean()) / (p.std() + 1e-20)))
-        en = max(en, cc)
-    return en
+    n = len(sab)
+    a = a[: 2 * k + n]
+    if len(a) < n:
+        return 0.0
+    ham = np.correlate(a, sab, mode="valid")  # sab sıfır ortalamalı: a'nın ortalaması düşer
+    cs, cs2 = np.cumsum(np.r_[0.0, a]), np.cumsum(np.r_[0.0, a * a])
+    top, top2 = cs[n:] - cs[:-n], cs2[n:] - cs2[:-n]
+    std = np.sqrt(np.maximum(top2 / n - (top / n) ** 2, 0.0))
+    return float(np.max(ham / (std + 1e-20)))
 
 
 def tekrarlayanlar(kat: pd.DataFrame, dalga: Path, min_mag=1.8, r_km=5.0, dmag=0.5,

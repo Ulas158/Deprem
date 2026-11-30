@@ -43,7 +43,8 @@ def main(adimlar):
         gunler = pd.date_range("2009-01-01", "2026-11-30", freq="D", tz="UTC")
         rapor = {"mc": mc}
         for b in (iz.BOLGE_A, iz.BOLGE_B):
-            ev = pd.read_csv(CIKTI / f"olaylar_{b.ad}.csv", parse_dates=["time"])
+            ev = pd.read_csv(CIKTI / f"olaylar_{b.ad}.csv")
+            ev["time"] = pd.to_datetime(ev.time, utc=True, format="ISO8601")
             rep = iz.tekrar_olaylari(ev)
             kb = kat[b.icinde(kat)]
             gs = iz.gostergeler(kb, rep, mc, gunler)
@@ -53,7 +54,7 @@ def main(adimlar):
             r = {"esikler": e}
             for mm in (5.0, 4.0):
                 hed = iz.hedefler(kb, mm, *iz.TEST)
-                r[f"M{mm}"] = {"hedefler": hed[["time", "mag", "latitude", "longitude"]].astype(str).to_dict("records"),
+                r[f"M{mm}"] = {"hedefler": hed[["time", "mag", "latitude", "longitude"]].astype(str).to_dict("records") if len(hed) else [],
                                "sonuc": iz.degerlendir(a, hed, *iz.TEST)}
                 hed_tr = iz.hedefler(kb, mm, *iz.TRAIN)
                 r[f"M{mm}_egitim"] = iz.degerlendir(a, hed_tr, *iz.TRAIN)
