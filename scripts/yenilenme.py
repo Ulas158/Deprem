@@ -212,9 +212,9 @@ def cmd_geriye(args):
 
 # ============================================================ güç analizi
 def _guc_dunya(arg):
-    dunya, gercek_model, gercek_alfa, J = arg
-    rng = np.random.default_rng([TOHUM, dunya, int(gercek_alfa * 10), {"bpt": 1, "poisson": 2}[gercek_model]])
-    mu_gercek = yn.mu_kayma(1, rng)[0]
+    dunya, gercek_model, gercek_alfa, J, carpan = arg
+    rng = np.random.default_rng([TOHUM, dunya, int(gercek_alfa * 10), {"bpt": 1, "poisson": 2}[gercek_model], int(carpan * 100)])
+    mu_gercek = yn.mu_kayma(1, rng)[0] * carpan
     R = yn.yapay_gecmis(mu_gercek, gercek_model, gercek_alfa, rng)
     gec = yn.Gecmis(R[None], pd.DataFrame())
     mu = yn.mu_kayma(J, rng)
@@ -228,9 +228,11 @@ def _guc_dunya(arg):
 
 
 def cmd_guc(args):
-    isler = ([(i, "bpt", 0.5, args.J) for i in range(args.n05)]
-             + [(i, "bpt", 0.3, args.J) for i in range(args.n03)]
-             + [(i, "poisson", 0.5, args.J) for i in range(args.npoi)])
+    c = args.mu_carpan
+    isler = ([(i, "bpt", 0.5, args.J, c) for i in range(args.n05)]
+             + [(i, "bpt", 0.3, args.J, c) for i in range(args.n03)]
+             + [(i, "bpt", 0.7, args.J, c) for i in range(args.n07)]
+             + [(i, "poisson", 0.5, args.J, c) for i in range(args.npoi)])
     with Pool(args.jobs) as p:
         res = []
         for k, r in enumerate(p.imap_unordered(_guc_dunya, isler, chunksize=2)):
@@ -238,13 +240,14 @@ def cmd_guc(args):
             if k % 50 == 0:
                 print(k, r, flush=True)
     df = pd.DataFrame(res).sort_values(["gercek", "dunya"])
-    _yaz(df, "yenilenme_guc.csv")
+    ek = "" if c == 1.0 else f"_carpan{c:g}"
+    _yaz(df, f"yenilenme_guc{ek}.csv")
     oz = df.groupby("gercek").agg(dunya=("dunya", "size"), kirilma_ort=("kirilma", "mean"),
                                   lnBF_medyan=("lnBF_bpt05", "median"),
                                   destek_orani=("lnBF_bpt05", lambda x: float((x >= 2.3).mean())),
                                   ters_orani=("lnBF_bpt05", lambda x: float((x <= -2.3).mean()))).reset_index()
     print(oz.to_string())
-    _yaz(oz, "yenilenme_guc_ozet.csv")
+    _yaz(oz, f"yenilenme_guc{ek}_ozet.csv")
 
 
 # ============================================================ mantık ağacı
@@ -422,25 +425,35 @@ def cmd_sekil(args):
     fig.savefig(FIG / "yenilenme_zaman.png", dpi=150)
     plt.close(fig)
 
-    # 3) güç analizi
+    # 3) güç analizi (birincil ve tarihe benzer seyreklikte, ön kayıt dışı)
     gp = TAB / "yenilenme_guc.csv"
     if gp.exists():
-        g = pd.read_csv(gp)
         r = pd.read_csv(TAB / "yenilenme_geriye.csv")
         gercek = float(r[(r.senaryo == "karma") & (r.mu_kaynak == "kayma") & (r.model == "bpt") & (r.alfa == 0.5)]["lnBF_poissona_gore"].iloc[0])
-        fig, ax = plt.subplots(figsize=(8, 3.8))
-        bins = np.linspace(-15, 25, 41)
-        for k, c, ad in (("poisson_0.5", TURUNCU, "gerçek dünya hafızasız"), ("bpt_0.5", MAVI, "gerçek dünya BPT α=0,5"),
-                         ("bpt_0.3", "#00b894", "gerçek dünya BPT α=0,3")):
-            x = np.clip(g[g.gercek == k]["lnBF_bpt05"], -15, 25)
-            ax.hist(x, bins=bins, histtype="step", lw=2, color=c, label=ad, density=True)
-        ax.axvline(gercek, color=METIN, lw=2)
-        ax.text(gercek + 0.4, ax.get_ylim()[1] * 0.9, f"Marmara\n1500-2025:\n{gercek:+.1f}", fontsize=9, color=METIN, va="top")
-        for v in (-2.3, 2.3):
-            ax.axvline(v, color=GRI, lw=1, ls="--")
-        ax.set_xlabel("ln Bayes çarpanı (biriken gerilim − hafızasız); ±2,3 kesik çizgiler karar eşikleri")
-        ax.set_ylabel("yoğunluk")
-        ax.legend(frameon=False, loc="upper right")
+        dosyalar = [(gp, "Ön kayıtlı: yapay faylar kayma hızı kadar sık kırılıyor (~27 kesim kırılması)")]
+        g2 = TAB / "yenilenme_guc_carpan1.55.csv"
+        if g2.exists():
+            dosyalar.append((g2, "Ek kontrol: tarih kadar seyrek (~17 kesim kırılması)"))
+        fig, axs = plt.subplots(len(dosyalar), 1, figsize=(8, 3.2 * len(dosyalar)), sharex=True)
+        axs = np.atleast_1d(axs)
+        bins = np.linspace(-20, 25, 46)
+        renk = {"poisson_0.5": (TURUNCU, "yapay hafızasız fay"), "bpt_0.7": ("#6a4ce2", "yapay fay, α=0,7"),
+                "bpt_0.5": (MAVI, "yapay fay, α=0,5"), "bpt_0.3": ("#00b894", "yapay fay, α=0,3")}
+        for ax, (f, bas) in zip(axs, dosyalar):
+            g = pd.read_csv(f)
+            for k, (c, ad) in renk.items():
+                x = g[g.gercek == k]["lnBF_bpt05"]
+                if len(x) == 0:
+                    continue
+                ax.hist(np.clip(x, -20, 25), bins=bins, histtype="step", lw=2, color=c, label=ad, density=True)
+            ax.axvline(gercek, color=METIN, lw=2)
+            ax.text(gercek + 0.4, ax.get_ylim()[1] * 0.95, f"Marmara\n1500-2025:\n{gercek:+.1f}", fontsize=9, color=METIN, va="top")
+            for v in (-2.3, 2.3):
+                ax.axvline(v, color=GRI, lw=1, ls="--")
+            ax.set_title(bas, loc="left", fontsize=10, color=METIN)
+            ax.set_ylabel("yoğunluk")
+            ax.legend(frameon=False, loc="upper right", fontsize=8)
+        axs[-1].set_xlabel("ln Bayes çarpanı (biriken gerilim α=0,5 − hafızasız); kesikli: ±2,3 karar eşiği; −20'nin altı −20'ye kırpıldı")
         fig.tight_layout()
         fig.savefig(FIG / "yenilenme_guc.png", dpi=150)
         plt.close(fig)
@@ -459,6 +472,8 @@ def main():
     g.add_argument("--n05", type=int, default=200)
     g.add_argument("--n03", type=int, default=100)
     g.add_argument("--npoi", type=int, default=200)
+    g.add_argument("--n07", type=int, default=0)
+    g.add_argument("--mu-carpan", type=float, default=1.0)
     g.add_argument("--jobs", type=int, default=4)
     g = sp.add_parser("agac")
     g.add_argument("--N", type=int, default=40_000)

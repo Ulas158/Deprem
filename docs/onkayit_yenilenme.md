@@ -163,3 +163,8 @@ birleşim sonuçları yalnız bilgi için raporlanır. K0'ın ikinci bileşeni b
 yine aralık dışında kalırsa sonuçlar "K0 sağlanmadı" etiketiyle yayımlanır ve nedeni tartışılır
 (ilk kuraldaki "yayımlanmaz" yerine, çünkü sebep artık biliniyor ve rapor edilmesi gerekiyor).
 Geriye dönük sınama kesim düzeyinde olduğu için bu değişiklikten etkilenmez.
+
+**Not 3 (sonuçlardan sonra, karar vermeyen ek kontrol):** Güç sınamasının yapay dünyaları gerçek tarihten
+daha sık kırıldığı (27'ye karşı 17 kesim kırılması) görüldükten sonra, tekrar süreleri 1,55 ile çarpılmış
+300 yapay dünyayla (BPT 0,5, BPT 0,7, Poisson; 100'er) aynı sınama tekrarlandı. Bu ek kontrol ön kayıtta yoktu,
+hiçbir kuralın kararını değiştirmez ve raporda öyle etiketlenir.
