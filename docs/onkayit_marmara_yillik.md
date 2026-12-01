@@ -120,3 +120,11 @@ sınamasında Coulomb kaynakları yalnız dikdörtgendir** (merkez üssüne orta
 mekanizması; iz geometrisi kullanılmaz). İz geometrili kaynaklarla yapılan H2 ikincil (betimsel) olarak
 raporlanır. H1'de (1975-2025, Marmara) kaynak geometrisi ön kayıttaki gibi kalır; ikincil olarak
 dikdörtgen geometriyle de puanlanır.
+
+## Sonuç sonrası notlar (1 Aralık 2026, sonuçlar görüldükten sonra eklendi)
+
+Yukarıdaki kurallar değiştirilmedi; ön kayıtlı sonuçlar aynen raporlandı (`reports/marmara_yillik.md`).
+Sonuçlardan sonra fark edilen: H2'nin temeli olan PR #24 hafıza modeli, kırık yeri örneklenen
+depremlerde ağırlıkları parça parça hesapladığı için "parça kırıldı" diyen örnekleri neredeyse tamamen
+eliyor (rapor bölüm 4). Bu nedenle ön kayıtsız bir düzeltme denendi (`marmara_saat.py --olay-duzeltme`:
+örneklenen kırığın olay terimi tekrar süresi μ ile çarpılır). Bu ek analiz karar vermez.
