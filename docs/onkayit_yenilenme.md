@@ -141,4 +141,10 @@ sonucu, ne çıkarsa çıksın, "kanıt değil" diye raporlanır. Poisson dünya
 
 ## Sapmalar
 
-(henüz yok)
+**Sapma 1 (1 Aralık 2026, hiçbir sonuç hesaplanmadan önce; K5'in adımlarının belirlenmesi):**
+K5 ayrıştırması T1, 30 yıl, t₀ = 2026,0 için şu sırayla yapılır (her adım bir varsayımı değiştirir):
+(1) BPT α = 0,5, kayma hızı μ, gerilme saati var, bağımsız (literatür benzeri) → (2) gerilme saati yok →
+(3) α = 0,9 (bizim modelin öğrendiği) → (4) Poisson → (5) μ × e^0,8 ≈ × 2,2 (PR #26/#29 modelinin öğrendiği
+ε_g = +0,8 tekrar süresi uzatması; `fault_memory_marmara_2026.csv`'de orta Marmara parçalarının hafızasız
+30 yıllık olasılığı ~%10, yani parça başına μ ≈ 285 yıl olduğu bu tablodan görüldü) → (6) PR #29'un kendi değeri
+(İstanbul açıkları kutusunda M≥6,5 **başlama**, %11). Aynı adımlar T2 için de verilir. K5 karar vermez.
