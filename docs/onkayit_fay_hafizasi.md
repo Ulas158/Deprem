@@ -98,3 +98,16 @@ değildir; yalnız tutarlılık kontrolüdür.
 
 **Neyin kanıt sayılmayacağı:** Tek tek depremlerde "model haklı çıktı" örnekleri; ikincil analizler;
 eşik geçilmediğinde görülen olumlu eğilimler.
+
+## Sonuç sonrası notlar (1 Aralık 2026, sonuçlar görüldükten sonra eklendi)
+
+Yukarıdaki kurallar değiştirilmedi; ön kayıtlı sonuçlar aynen raporlandı (`reports/fault_memory.md`).
+Uygulama ayrıntısı (kod yazılırken, sonuçtan önce): "izlere 3 km içindeki parça" için parçanın
+noktalarının en az yarısının izlere 3 km içinde olması şartı kullanıldı.
+
+Sonuçlar görüldükten sonra fark edilen bir sızıntı: Diri Fay Haritası yalnız **son** depremi yazar.
+Bir fay parçası 1939'da ve 1992'de kırıldıysa haritada yalnız 1992 görünür; bu yüzden haritadan
+alınan 1939 kırığı, daha sonra yeniden kırılmayacak parçalardan oluşur. Bu, "yeni kırılan parça bir
+süre sessiz kalır" etkisini yapay olarak güçlendirir. Bu nedenle ek (ön kayıtsız) bir duyarlılık
+çalışması yapıldı: harita izleri hiç kullanılmadan, bütün kırıklar Wells & Coppersmith ilişkisiyle
+çekildi. Karar bu kontrolün sonucuyla birlikte verilir.
