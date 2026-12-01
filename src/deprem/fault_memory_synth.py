@@ -38,7 +38,7 @@ def true_mu(sec: fm.Sections, rng) -> np.ndarray:
     return df["AD_kar"].to_numpy() * np.exp(rng.normal(0, fm.EPS_S_SD, len(df))) / (vs * 1e-3)
 
 
-def simulate(sec: fm.Sections, kind: str, seed: int, map_frac: float):
+def simulate(sec: fm.Sections, kind: str, seed: int, map_frac: float, complete: bool = False):
     """Bir yapay dünya. Dönen: (olay kataloğu, harita izleri {olay indeksi: parçalar}, hedefler)."""
     rng = np.random.default_rng(10_000 * (kind == "bpt") + seed)
     df = sec.df
@@ -84,19 +84,19 @@ def simulate(sec: fm.Sections, kind: str, seed: int, map_frac: float):
             rupts.append(rup)
     ev = pd.DataFrame(rows)
     # gözlem kataloğu (gerçek verideki seçim ve hatalar)
-    hist_old = (ev["year"] >= fm.T_C) & (ev["year"] < 1700) & (ev["M"] >= 7.0)
+    hist_old = (ev["year"] >= fm.T_C) & (ev["year"] < 1700) & ((ev["M"] >= 7.0) | complete)
     hist = (ev["year"] >= 1700) & (ev["year"] < 1900)
     inst = ev["year"] >= 1900
     keep = hist_old | hist | inst
     ob = ev[keep].copy()
-    is_inst = ob["year"] >= 1900
+    is_inst = (ob["year"] >= 1900) | complete
     ob["mag_err"] = np.where(is_inst, 0.1, 0.3)
     ob["horiz_err_km"] = np.where(is_inst, 10.0, 30.0)
     ob["mag"] = ob["M"] + rng.normal(0, 1, len(ob)) * ob["mag_err"]
     ob["latitude"] = ob["true_lat"] + rng.normal(0, 1, len(ob)) * ob["horiz_err_km"] / np.sqrt(2) / 111.195
     ob["longitude"] = ob["true_lon"] + rng.normal(0, 1, len(ob)) * ob["horiz_err_km"] / np.sqrt(2) / fm.KX
-    ob["thr"] = np.where(ob["year"] < 1700, 7.0, fm.M_TARGET)
-    ob["src"] = np.where(is_inst, "aletsel", "tarihsel")
+    ob["thr"] = np.where((ob["year"] < 1700) & ~complete, 7.0, fm.M_TARGET)
+    ob["src"] = np.where(ob["year"] >= 1900, "aletsel", "tarihsel")
     ob["time"] = pd.NaT
     ob["orig"] = ob.index
     ob = ob.sort_values("year").reset_index(drop=True)
@@ -118,5 +118,6 @@ def simulate(sec: fm.Sections, kind: str, seed: int, map_frac: float):
     tg = tg[(tg["d_km"] <= fm.SEED_KM) & (tg["year"] < T_END - 1)].copy()
     tg["Y"] = np.floor(tg["year"]).astype(int)
     cols = ["year", "time", "latitude", "longitude", "mag", "mag_err", "horiz_err_km", "thr", "src"]
-    oracle = {"pR": oR, "pP": np.tile(p_pois, (len(oR), 1))}
+    oracle = {"pR": oR, "pP": np.tile(p_pois, (len(oR), 1)),
+              "true_rupt": {i: rupts[int(o)] for i, o in enumerate(ob["orig"].to_numpy())}}
     return ob[cols], tdfh, tg[["Y", "sec", "mag"]], oracle

@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUN = ROOT / "runs" / "fault_memory_fix"
 TAB = ROOT / "reports" / "tables"
 MARMARA = SUBREGIONS["marmara"]
-VERS = ["eski", "duzeltilmis", "sadece_mu", "sadece_ortak"]
+VERS = ["eski", "duzeltilmis", "onkayit_mu", "sadece_ref", "sadece_ortak"]
 
 
 def synthetic():
@@ -129,7 +129,8 @@ def main():
     prim.to_csv(TAB / "fay_hafizasi_duzeltme_birincil.csv", index=False)
 
     rows = []
-    lab = {"eski": "eski (PR #24, hatalı)", "duzeltilmis": "düzeltilmiş", "sadece_mu": "yalnız μ ölçeği",
+    lab = {"eski": "eski (PR #24, hatalı)", "duzeltilmis": "düzeltilmiş",
+           "onkayit_mu": "ilk düzeltme (μ ölçeği + ortak, yanlı)", "sadece_ref": "yalnız başvuru hızı ölçeği",
            "sadece_ortak": "yalnız ortak ağırlık"}
     for key in Q:
         v, mp = key.rsplit("_", 1)
@@ -168,6 +169,26 @@ def main():
     eski_d = tum[tum["sürüm"].str.startswith("eski")].set_index("harita izi")["H1 kazanç"]
     out["S1_eski"] = {"delta_gercek": float(eski_d["var"] - eski_d["yok"]),
                       "poisson_q95": dl["poisson_eski"]["q95"]}
+
+    # Sonuç sonrası (ön kayıtsız): bootstrap p'sinin yapay hafızasız dünyalarda yanlış alarm oranı ve
+    # gerçek kazancın hafızasız dünyalardaki kazanç dağılımına göre sıra p'si
+    kal = {}
+    rng2 = np.random.default_rng(1)
+    for v in ("duzeltilmis_haritasiz", "duzeltilmis_harita", "eski_haritasiz", "eski_harita"):
+        ps, igs = [], []
+        for f in sorted((RUN / "sentetik").glob("poisson_*.json")):
+            d = json.load(open(f))[v]
+            yrs = np.arange(1900, 1900 + len(d["dl_year"]))
+            b = fms.block_boot(np.array(d["dl_year"]), np.array(d["n_year"]), yrs, rng2)
+            ps.append((1 + (b <= 0).sum()) / (fms.B + 1))
+            igs.append(d["ig"])
+        mp = "var" if v.endswith("_harita") else "yok"
+        real = float(tum[(tum["sürüm"] == lab[v.rsplit("_", 1)[0]]) & (tum["harita izi"] == mp)]["H1 kazanç"].iloc[0])
+        igs = np.array(igs)
+        kal[v] = {"yanlis_alarm_orani": float(np.mean(np.array(ps) < 0.05)), "gercek_kazanc": real,
+                  "hafizasiz_dunya_kazanclari": igs.round(4).tolist(),
+                  "sira_p": float((1 + (igs >= real).sum()) / (len(igs) + 1))}
+    out["kalibrasyon"] = kal
 
     # İzmit kontrolü
     iz = {}

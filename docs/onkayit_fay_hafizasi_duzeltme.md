@@ -125,3 +125,13 @@ ağırlıklandırma (2b) ve kanıt (2c) aynen kalır. Bundan sonra "düzeltilmi�
 (log μ) üç dünyalık sonucu raporda ayrıca verilir. V1, V2, D1, D2 ve S1 kuralları değişmedi; sentetik
 dünyalar yeni sürümle baştan çalıştırılır. Ayrıca her yapay dünyada "kâhin" (gerçek μ, α ve son kırılma
 zamanlarını bilen model) hesaplanır: yöntemin ulaşabileceği üst sınırı gösterir, karar vermez.
+
+## Sonuç sonrası notlar (1 Aralık 2026, sonuçlar görüldükten sonra)
+
+Kurallar değiştirilmedi; ön kayıtlı sonuçlar aynen raporlandı (`reports/fay_hafizasi_duzeltme.md`).
+V1 ve V2 sağlandı; D1 ve D2 ön kayıtlı eşiği geçti; S1: harita katkısı sızıntıyla açıklanabilir.
+
+Sonuç sonrası ek analiz (ön kayıtta yoktu): aynı bloklu bootstrap testi hafızasız yapay dünyalarda %25
+yanlış alarm verdi. Gerçek D1 kazancı hafızasız dünyaların kazanç dağılımına göre sıra p ≈ 0,15.
+Bu nedenle D1/D2'nin eşiği geçmesi kanıt sayılmadı. Bundan sonraki ön kayıtlarda p değeri, bootstrap
+yerine (ya da yanında) hafızasız yapay dünyalarla kalibre edilmelidir.
