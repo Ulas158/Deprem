@@ -87,9 +87,11 @@ LLR = Σ n·ln(λ_model/λ_ref) − Σ(λ_model − λ_ref); olay başına kazan
 - **H2 (birincil):** ETAS + Coulomb hız-durum, Geniş Marmara'da M≥5,0 depremlere ETAS'tan daha yüksek
   olasılık verir. H0: kazanç ≤ 0. (Geçmiş veride −0,50 ile kaldı; canlı sınama ikinci bir şanstır.)
 
-p değeri: referans model (ETAS) doğruysa gözlenen kadar ya da daha büyük LLR görme olasılığı;
-10 000 benzetim (tohum 2026; toplam olay sayısı Poisson(Σλ_ref), olaylar λ_ref oranlarıyla birimlere
-dağıtılır). İki hipotez için Holm düzeltmesi.
+p değeri (koşullu benzetim): gözlenen olay sayısı N sabit tutulur; N olay referans modelin (ETAS)
+oranlarıyla birimlere dağıtılır ve Σ ln(λ_model/λ_ref) hesaplanır; p = bu toplamın gözlenene eşit ya da
+büyük çıkma oranı (10 000 benzetim, tohum 2026). Böylece "deprem oldu" bilgisinin kendisi değil, yalnız
+depremlerin modelin daha yüksek olasılık verdiği yer ve zamanlara düşüp düşmediği ölçülür. İki hipotez
+için Holm düzeltmesi.
 
 - **Destekleniyor:** en az 5 hedef olay, kazanç > 0 ve Holm p < 0,05.
 - **Desteklenmedi:** en az 5 hedef olay ve kazanç ≤ 0.
@@ -126,3 +128,8 @@ python scripts/fay_canli.py degerlendir --yaz
 ## Sapmalar
 
 (Olursa buraya, tarihleriyle ve sonuçlar görülmeden önce eklenir.)
+
+- **Düzeltme 0 (2026-12-01, ilk pencere başlamadan ve hiçbir veri puanlanmadan önce):** ilk sürümde p
+  değeri toplam olay sayısını da benzetiyordu; olay beklentisi çok küçük olduğundan tek bir deprem bile
+  (modelden bağımsız olarak) küçük p veriyordu. Sahte bir katalogla yapılan kod denemesinde fark edildi ve
+  p değeri gözlenen olay sayısına koşullu yapıldı (yukarıdaki paragraf).

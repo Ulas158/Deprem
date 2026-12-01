@@ -1,0 +1,20 @@
+{
+ "kesim": "2026-12-01T00:00:00+00:00",
+ "olay_sayisi": 281,
+ "K": 200,
+ "izgara_agirlik_en_agir": [
+  0.9,
+  0.8
+ ],
+ "marmara_ana_fay_30y_hafizali": 0.2563257216789596,
+ "marmara_ana_fay_30y_hafizasiz": 0.250862249866903,
+ "istanbul_aciklari_30y_hafizali": 0.0907549944517233,
+ "istanbul_aciklari_30y_hafizasiz": 0.0904470202086366,
+ "coulomb_kaynak": 120,
+ "coulomb_kazanc_2026_12": {
+  "ortalama": 0.6522450569036844,
+  "q05": 1.8224942075352507e-09,
+  "q95": 1.0991933869352364
+ },
+ "sure_sn": 112.01823925971985
+}

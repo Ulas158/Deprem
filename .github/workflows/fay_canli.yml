@@ -1,0 +1,71 @@
+# Fay hafızası + Marmara yıllık modeli canlı tahmin kaydı
+# (ön kayıt: docs/onkayit/2026-12-01_fay_hafizasi_canli.md).
+# Her ay, sıradaki takvim ayı için tahmini yazar ve "fay-canli-kayit" dalına commit'ler.
+# Commit zamanı, tahminin pencere başlamadan önce verildiğinin kanıtıdır. Geçmiş tahminler değiştirilmez.
+# Her yıl 2 Aralık'ta ara değerlendirme (çapraz kontrollü AFAD/USGS/EMSC kataloğuyla) yazılır.
+name: Fay hafızası canlı tahmin
+
+on:
+  schedule:
+    # GitHub zamanlanmış işleri geciktirebilir ya da atlayabilir; betik aynı ayı iki kez yazmaz ve
+    # pencereden 12 gün öncesinden erken yazmaz, bu yüzden yedek günler zararsızdır.
+    - cron: "23 5 20,23,26,28 * *"
+    - cron: "53 17 21,25,27,29 * *"
+    - cron: "41 6 2 12 *"   # yıllık ara değerlendirme
+  workflow_dispatch:
+    inputs:
+      adim:
+        description: "tahmin veya degerlendir"
+        default: "tahmin"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fay-canli
+  cancel-in-progress: false
+
+jobs:
+  calis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Kayıt dalına geç (yoksa main'den oluştur)
+        run: |
+          git config user.name "fay-canli-tahmin"
+          git config user.email "actions@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin fay-canli-kayit; then
+            git fetch origin fay-canli-kayit
+            git checkout fay-canli-kayit
+            # main'deki kod değişikliklerini al; kayıt dosyalarında kayıt dalı kazanır
+            git merge --no-edit -X ours origin/main
+          else
+            git checkout -b fay-canli-kayit
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Kurulum
+        run: |
+          pip install numpy pandas scipy requests
+          pip install --no-deps -e .
+      - name: Çalıştır
+        run: |
+          ADIM="${{ github.event.inputs.adim }}"
+          if [ -z "$ADIM" ]; then
+            if [ "$(date -u +%m-%d)" = "12-02" ]; then ADIM=degerlendir; else ADIM=tahmin; fi
+          fi
+          if [ "$ADIM" = "degerlendir" ]; then
+            python scripts/fay_canli.py degerlendir --yaz
+          else
+            python scripts/fay_canli.py tahmin
+          fi
+      - name: Kaydet
+        run: |
+          git add forecasts/fay_hafizasi
+          if git diff --cached --quiet; then echo "değişiklik yok"; exit 0; fi
+          git commit -m "Fay hafızası canlı kayıt: $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4; do git push origin fay-canli-kayit && break; sleep $((i*15)); done
