@@ -109,7 +109,8 @@ def tahmin(o: dict, t0: float, pencereler=PENCERELER, dcff: pd.DataFrame | None 
     tam = (o["bagimlilik"] == "tam")[:, None]
     for h, ks in yn.HEDEFLER.items():
         idx = [yn.KS[k] for k in ks]
-        bag = 1 - np.prod(1 - P[:, idx, :], axis=1)
+        bag = 1 - np.prod(1 - P[:, idx, :], axis=1) ** (1.0 / yn.OLAY_K[h])
+        out[h + "_bagimsiz"] = 1 - np.prod(1 - P[:, idx, :], axis=1)
         mx = P[:, idx, :].max(axis=1)
         out[h] = np.where(tam, mx, bag)
     return out
@@ -136,11 +137,13 @@ def cmd_k0(args):
     k0a = pd.DataFrame(rows)
     rng = np.random.default_rng(TOHUM)
     o = agac_ornekle(20_000, rng, sabit=dict(model="bpt", alfa=0.5, mu_kaynak="kayma", gerilme="yok",
-                                             silivri2025="etkisiz", bagimlilik="bagimsiz"))
+                                             silivri2025="etkisiz", bagimlilik="olay_duzeltmeli"))
     t = tahmin(o, 2004.0, (30,))
     o_p = dict(o, model=np.array(["poisson"] * len(o["alfa"]), dtype=object))
     tp = tahmin(o_p, 2004.0, (30,))
-    r = {"T4_2004_30y_bpt05": ozet(t["T4_marmara_denizi"][:, 0]),
+    r = {"T4_2004_30y_bpt05_bagimsiz_eski": ozet(t["T4_marmara_denizi_bagimsiz"][:, 0]),
+         "T4_2004_30y_poisson_bagimsiz_eski": ozet(tp["T4_marmara_denizi_bagimsiz"][:, 0]),
+         "T4_2004_30y_bpt05": ozet(t["T4_marmara_denizi"][:, 0]),
          "T4_2004_30y_poisson": ozet(tp["T4_marmara_denizi"][:, 0]),
          "T1_2004_30y_bpt05": ozet(t["T1_istanbul_cekirdek"][:, 0]),
          "T1_2004_30y_poisson": ozet(tp["T1_istanbul_cekirdek"][:, 0])}
@@ -314,7 +317,7 @@ def cmd_agac(args):
     ]
     ayr = []
     for ad, sb in adimlar:
-        sb = dict(sb, silivri2025="etkisiz", bagimlilik="bagimsiz")
+        sb = dict(sb, silivri2025="etkisiz", bagimlilik="olay_duzeltmeli")
         r2 = np.random.default_rng(TOHUM)
         o2 = agac_ornekle(N // 2, r2, sabit=sb)
         t2 = tahmin(o2, 2026.0, (30,), dcff)
@@ -355,7 +358,7 @@ def cmd_agac(args):
         for m in ("bpt", "poisson"):
             r2 = np.random.default_rng(TOHUM)
             o2 = agac_ornekle(4000, r2, sabit=dict(model=m, alfa=0.5, mu_kaynak="kayma", gerilme="yok",
-                                                   silivri2025="etkisiz", bagimlilik="bagimsiz"))
+                                                   silivri2025="etkisiz", bagimlilik="olay_duzeltmeli"))
             t2 = tahmin(o2, float(yil), (30,))
             for h in ("T1_istanbul_cekirdek", "T3_ana_fay"):
                 zs.append({"yil": yil, "model": m, "hedef": h, **ozet(t2[h][:, 0])})

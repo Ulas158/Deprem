@@ -148,3 +148,18 @@ K5 ayrıştırması T1, 30 yıl, t₀ = 2026,0 için şu sırayla yapılır (her
 ε_g = +0,8 tekrar süresi uzatması; `fault_memory_marmara_2026.csv`'de orta Marmara parçalarının hafızasız
 30 yıllık olasılığı ~%10, yani parça başına μ ≈ 285 yıl olduğu bu tablodan görüldü) → (6) PR #29'un kendi değeri
 (İstanbul açıkları kutusunda M≥6,5 **başlama**, %11). Aynı adımlar T2 için de verilir. K5 karar vermez.
+
+**Sapma 2 (1 Aralık 2026; K0 başarısız olduktan sonra, geriye dönük sınama, güç ve ağaç sonuçları
+hesaplanmadan önce):** K0'ın Parsons 2004 benzeri kontrolü aralık dışında kaldı: T4, 2004-2034, BPT α = 0,5
+ortalaması **%83** (Poisson %68; Parsons: %44 ± 18 ve Poisson %38). Kod hatası aranırken dağılımlar ve
+Poisson formülü elle doğrulandı (T4 Poisson = 1 − exp(−30 Σ 1/μ_s) = %68, beklenenle aynı). Neden yapısal:
+"kesimler bağımsız" birleşimi, birkaç kesimi birlikte kıran **tek bir depremi** birden çok bağımsız deprem
+gibi sayıyor. Tarihsel senaryolarda bir deprem ortalama ~2 kesim kırıyor (T4'te 12,8 kesim kırılması / 6,3 deprem).
+Düzeltme: "bağımsız" dalı **"olay düzeltmeli"** dal ile değiştirilir:
+P_grup = 1 − Π_s (1 − P_s)^(1/k_h), k_h = hedefteki kesim kırılması sayısı / hedefe dokunan deprem sayısı,
+tablo ağırlıklarıyla beklenen değer (sabit): T1 1,44 · T2 1,47 · T3 2,03 · T4 2,03. Poisson için bu, olay
+hızının tam karşılığıdır. Ağaç ağırlıkları aynı kalır (olay düzeltmeli 0,7 · tam bağımlı 0,3). Eski bağımsız
+birleşim sonuçları yalnız bilgi için raporlanır. K0'ın ikinci bileşeni bu düzeltmeyle yeniden çalıştırılır;
+yine aralık dışında kalırsa sonuçlar "K0 sağlanmadı" etiketiyle yayımlanır ve nedeni tartışılır
+(ilk kuraldaki "yayımlanmaz" yerine, çünkü sebep artık biliniyor ve rapor edilmesi gerekiyor).
+Geriye dönük sınama kesim düzeyinde olduğu için bu değişiklikten etkilenmez.

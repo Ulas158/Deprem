@@ -55,8 +55,10 @@ AGAC = {
     "mu_kaynak": {"kayma": 0.5, "tarihsel": 0.5},
     "gerilme": {"var": 0.5, "yok": 0.5},
     "silivri2025": {"etkisiz": 0.5, "geri_al": 0.5},
-    "bagimlilik": {"bagimsiz": 0.7, "tam": 0.3},
+    "bagimlilik": {"olay_duzeltmeli": 0.7, "tam": 0.3},
 }
+# hedefte deprem başına ortalama kesim sayısı (tablo ağırlıklarıyla; ön kayıt sapma 2)
+OLAY_K = {"T1_istanbul_cekirdek": 1.442, "T2_istanbul_genis": 1.471, "T3_ana_fay": 2.03, "T4_marmara_denizi": 2.032}
 MODELLER = ("poisson", "bpt", "lognormal", "weibull")
 
 
