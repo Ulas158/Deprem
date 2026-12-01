@@ -113,4 +113,15 @@ eğilimler; sızıntı sınamasını geçemeyen harita izli sonuçlar.
 
 ## Sapmalar
 
-(henüz yok)
+**Sapma 1 (1 Aralık 2026, 17:20 UTC; gerçek veride hiçbir düzeltilmiş sonuç hesaplanmadan önce).**
+Bölüm 3'teki sentetik doğrulama tam da bunun için yapıldı ve ilk üç yapay dünyada (1 hafızalı, 2
+hafızasız) bölüm 2(a)'daki ölçeklemenin yanlı olduğunu gösterdi: "log μ" terimi her örneğe ve her ızgara
+noktasına kendi μ'sü kadar ödül veriyor, bu da tekrar süresini sistematik olarak uzatıyor (üç dünyada da
+ε_g ızgaranın ucuna, +0,8'e gitti; gerçek değer 0). Sonuç: hafızalı dünyada bile kazanç −0,14, hafızasız
+dünyalarda −0,17 ve −0,31. Düzeltme: olay terimi μ yerine parçanın **sabit başvuru hızına** bölünür,
+`log f(Δt) − log r_s`, r_s = öncülün E[1/μ] ortalaması (ızgaradan ve örnekten bağımsız). Bu, örnekleyicinin
+"hafızasız, sabit hızlı" inancına göre geçerli bir önem ağırlığıdır ve μ'ye yanlılık getirmez. Ortak
+ağırlıklandırma (2b) ve kanıt (2c) aynen kalır. Bundan sonra "düzeltilmiş" bu sürümdür; ilk düzeltmenin
+(log μ) üç dünyalık sonucu raporda ayrıca verilir. V1, V2, D1, D2 ve S1 kuralları değişmedi; sentetik
+dünyalar yeni sürümle baştan çalıştırılır. Ayrıca her yapay dünyada "kâhin" (gerçek μ, α ve son kırılma
+zamanlarını bilen model) hesaplanır: yöntemin ulaşabileceği üst sınırı gösterir, karar vermez.
