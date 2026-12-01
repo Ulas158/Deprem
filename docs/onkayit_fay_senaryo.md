@@ -87,4 +87,7 @@ bu çalışmanın senaryolu olasılıkları o kayda ancak ayrı bir ön kayıtla
 
 ## 4. Sapmalar
 
-(yok)
+**Sapma 1 (1 Aralık 2026, hiçbir model çalıştırılmadan önce):** 1343 depremi eşleşmedi, çünkü fay hafızası
+modeli 1500'de başlıyor (T_C = 1500); 1500 öncesi depremler modelde yok, etkileri başlangıçtaki
+"son kırılmadan beri geçen süre" dağılımına gömülü. Bu yüzden 1343 senaryoları kullanılmaz; senaryo
+olayları 9 depremdir (1509-1999). Kurallar değişmedi.

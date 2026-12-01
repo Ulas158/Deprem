@@ -30,6 +30,7 @@ MARMARA_KUTU = dict(lat=(40.2, 41.2), lon=(26.0, 30.7))
 TARIH_TOL = 0.1           # yıl; tarihsel katalogla eşleme
 ALETSEL_TOL = 0.02        # yıl; 1912 ve 1999 için
 ALETSEL_M_MIN = 7.0
+T_BASLA = 1500.0          # fault_memory.T_C; daha eski olaylar modelin dışında (ön kayıt sapma 1)
 SENARYO_TURLERI = ("karma", "istanbul_1766", "istanbul_1894")
 
 
@@ -70,6 +71,8 @@ def olay_eslestir(ev: pd.DataFrame, senaryolar: pd.DataFrame) -> dict:
     for oid, g in senaryolar.groupby("olay_id", sort=False):
         t = pd.Timestamp(g["tarih"].iloc[0])
         y = t.year + (t.dayofyear - 0.5) / 365.25
+        if y < T_BASLA:                      # model 1500'de başlar (sapma 1)
+            continue
         if t.year >= 1900:
             c = ev[box & (ev["src"] == "aletsel") & (ev["year"] - y).abs().le(ALETSEL_TOL)
                    & (ev["mag"] >= ALETSEL_M_MIN)]
@@ -89,6 +92,8 @@ def senaryo_kiriklari(sec_df: pd.DataFrame, senaryolar: pd.DataFrame, K: int, rn
     ort_boy = float(sec_df.loc[kod.index, "len_km"].mean())
     out, kayit = {}, []
     for oid, g in senaryolar.groupby("olay_id", sort=False):
+        if pd.Timestamp(g["tarih"].iloc[0]).year < T_BASLA:
+            continue
         g = g[g["agirlik"] > 0]
         secim = rng.choice(len(g), size=K, p=g["agirlik"].to_numpy())
         per = []
