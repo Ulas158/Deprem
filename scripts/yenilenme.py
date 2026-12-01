@@ -201,7 +201,7 @@ def cmd_geriye(args):
                 sessiz[y - yn.T_BASLA] = False
             kat.append({"yil": "sessiz yıllar toplamı", "fark_ort": float(d[:, sessiz].sum(1).mean())})
             _yaz(pd.DataFrame(kat), "yenilenme_geriye_olay_katki.csv")
-            np.save(TAB.parent / "_yenilenme_yil_katki.npy", np.stack([yil["bpt"].mean(0), yil["poisson"].mean(0)]))
+            np.save(Path("/tmp") / "_yenilenme_yil_katki.npy", np.stack([yil["bpt"].mean(0), yil["poisson"].mean(0)]))
     df = pd.DataFrame(rows)
     ref = df[(df.model == "poisson")].set_index(["senaryo", "mu_kaynak"])["lnZ"]
     df["lnBF_poissona_gore"] = [r.lnZ - ref.loc[(r.senaryo, r.mu_kaynak)] for r in df.itertuples()]
@@ -354,7 +354,7 @@ def cmd_agac(args):
 
     # geriye dönük 30 yıllık olasılık zaman serisi (T1), BPT 0,5 ve Poisson, kayma μ, gerilmesiz
     zs = []
-    for yil in range(1500, 2027, 5):
+    for yil in range(1505, 2027, 5):
         for m in ("bpt", "poisson"):
             r2 = np.random.default_rng(TOHUM)
             o2 = agac_ornekle(4000, r2, sabit=dict(model=m, alfa=0.5, mu_kaynak="kayma", gerilme="yok",
@@ -363,6 +363,88 @@ def cmd_agac(args):
             for h in ("T1_istanbul_cekirdek", "T3_ana_fay"):
                 zs.append({"yil": yil, "model": m, "hedef": h, **ozet(t2[h][:, 0])})
     _yaz(pd.DataFrame(zs), "yenilenme_zaman_serisi.csv")
+
+
+def cmd_sekil(args):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    FIG.mkdir(parents=True, exist_ok=True)
+    MAVI, TURUNCU, GRI, METIN = "#257de0", "#f47230", "#9c9c9c", "#191919"
+    plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False,
+                         "axes.edgecolor": GRI, "axes.labelcolor": METIN, "xtick.color": METIN, "ytick.color": METIN})
+
+    # 1) ayrıştırma (T1, 30 yıl)
+    a = pd.read_csv(TAB / "yenilenme_k5_ayristirma.csv")
+    a = a[a.hedef == "T1_istanbul_cekirdek"]
+    etik = ["Literatür benzeri\n(BPT α=0,5 + 1999 gerilmesi)", "1999 gerilmesi çıkarılınca",
+            "Düzensizlik α=0,9\n(bizim modelin öğrendiği)", "Hafızasız (Poisson)",
+            "Tekrar süresi ×2,2\n(bizim modelin öğrendiği)"]
+    fig, ax = plt.subplots(figsize=(8, 4.2))
+    y = np.arange(len(a))[::-1]
+    ax.barh(y, a["ortalama"] * 100, color=MAVI, height=0.55)
+    ax.errorbar(a["ortalama"] * 100, y, xerr=[(a["ortalama"] - a["p05"]) * 100, (a["p95"] - a["ortalama"]) * 100],
+                fmt="none", ecolor=METIN, elinewidth=1, capsize=3)
+    for yi, v in zip(y, a["ortalama"]):
+        ax.text(1, yi, f"%{v*100:.0f}", va="center", ha="left", color="white", fontweight="bold")
+    ax.set_yticks(y, etik)
+    ax.axvspan(41, 47, color=TURUNCU, alpha=0.18, lw=0)
+    ax.text(44, len(a) - 0.45, "literatür\n%41-%47", ha="center", va="bottom", color=METIN, fontsize=9)
+    ax.axvline(11, color=GRI, ls="--", lw=1.5)
+    ax.text(11.5, -0.75, "PR #29: %11", color=METIN, fontsize=9)
+    ax.set_xlabel("İstanbul açığı (Orta Yükselim + Adalar), 2026'dan 30 yılda kırılma olasılığı, %")
+    ax.set_xlim(0, 70)
+    ax.set_ylim(-1, len(a) - 0.1 + 0.6)
+    ax.grid(axis="x", color="#e5e5e5", lw=0.8)
+    ax.set_axisbelow(True)
+    fig.tight_layout()
+    fig.savefig(FIG / "yenilenme_ayristirma.png", dpi=150)
+    plt.close(fig)
+
+    # 2) geriye dönük 30 yıllık olasılık
+    z = pd.read_csv(TAB / "yenilenme_zaman_serisi.csv")
+    fig, axs = plt.subplots(2, 1, figsize=(9, 5.5), sharex=True)
+    olaylar = {"T1_istanbul_cekirdek": [1509, 1766, 1894], "T3_ana_fay": [1509, 1659, 1719, 1754, 1766, 1894, 1912, 1999]}
+    baslik = {"T1_istanbul_cekirdek": "İstanbul açığı (Orta Yükselim + Adalar)", "T3_ana_fay": "Ana Marmara fayı"}
+    for ax, h in zip(axs, ("T1_istanbul_cekirdek", "T3_ana_fay")):
+        for m, c, ad in (("bpt", MAVI, "Biriken gerilim (BPT α=0,5)"), ("poisson", TURUNCU, "Hafızasız (Poisson)")):
+            d = z[(z.hedef == h) & (z.model == m)]
+            ax.plot(d.yil, d.ortalama * 100, color=c, lw=2, label=ad)
+        for y0 in olaylar[h]:
+            ax.axvline(y0, color=GRI, lw=1, ls=":")
+        ax.set_ylabel("30 yıllık olasılık, %")
+        ax.set_title(baslik[h], loc="left", fontsize=10, color=METIN)
+        ax.grid(axis="y", color="#e5e5e5", lw=0.8)
+        ax.set_ylim(0, 100)
+    axs[0].legend(frameon=False, loc="upper left", ncol=2)
+    axs[1].set_xlabel("yıl (noktalı çizgiler: tarihsel büyük depremler; 1894 yalnız bazı senaryolarda İstanbul açığında)")
+    fig.tight_layout()
+    fig.savefig(FIG / "yenilenme_zaman.png", dpi=150)
+    plt.close(fig)
+
+    # 3) güç analizi
+    gp = TAB / "yenilenme_guc.csv"
+    if gp.exists():
+        g = pd.read_csv(gp)
+        r = pd.read_csv(TAB / "yenilenme_geriye.csv")
+        gercek = float(r[(r.senaryo == "karma") & (r.mu_kaynak == "kayma") & (r.model == "bpt") & (r.alfa == 0.5)]["lnBF_poissona_gore"].iloc[0])
+        fig, ax = plt.subplots(figsize=(8, 3.8))
+        bins = np.linspace(-15, 25, 41)
+        for k, c, ad in (("poisson_0.5", TURUNCU, "gerçek dünya hafızasız"), ("bpt_0.5", MAVI, "gerçek dünya BPT α=0,5"),
+                         ("bpt_0.3", "#00b894", "gerçek dünya BPT α=0,3")):
+            x = np.clip(g[g.gercek == k]["lnBF_bpt05"], -15, 25)
+            ax.hist(x, bins=bins, histtype="step", lw=2, color=c, label=ad, density=True)
+        ax.axvline(gercek, color=METIN, lw=2)
+        ax.text(gercek + 0.4, ax.get_ylim()[1] * 0.9, f"Marmara\n1500-2025:\n{gercek:+.1f}", fontsize=9, color=METIN, va="top")
+        for v in (-2.3, 2.3):
+            ax.axvline(v, color=GRI, lw=1, ls="--")
+        ax.set_xlabel("ln Bayes çarpanı (biriken gerilim − hafızasız); ±2,3 kesik çizgiler karar eşikleri")
+        ax.set_ylabel("yoğunluk")
+        ax.legend(frameon=False, loc="upper right")
+        fig.tight_layout()
+        fig.savefig(FIG / "yenilenme_guc.png", dpi=150)
+        plt.close(fig)
+    print("şekiller yazıldı")
 
 
 def main():
@@ -380,8 +462,9 @@ def main():
     g.add_argument("--jobs", type=int, default=4)
     g = sp.add_parser("agac")
     g.add_argument("--N", type=int, default=40_000)
+    sp.add_parser("sekil")
     a = ap.parse_args()
-    {"k0": cmd_k0, "geriye": cmd_geriye, "guc": cmd_guc, "agac": cmd_agac}[a.cmd](a)
+    {"k0": cmd_k0, "geriye": cmd_geriye, "guc": cmd_guc, "agac": cmd_agac, "sekil": cmd_sekil}[a.cmd](a)
 
 
 if __name__ == "__main__":
