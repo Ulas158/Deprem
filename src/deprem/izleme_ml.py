@@ -196,17 +196,36 @@ def parca_oku(dizin: Path, gunler) -> dict:
     return out
 
 
-def katalog_olustur(dizin: Path, bas: str, son: str) -> pd.DataFrame:
+def _dilim_isle(arg):
+    dizin, gunler, i, onbellek = arg
+    f = onbellek / f"{gunler[i].date()}.pkl" if onbellek else None
+    if f is not None and f.exists():
+        return pd.read_pickle(f)
+    dilim = gunler[max(i - 1, 0): i + 10]
+    v = varis_oku(dizin, dilim)
+    e = iliskilendir(v) if len(v) else pd.DataFrame()
+    if len(e):
+        lo, hi = gunler[i], gunler[i] + pd.Timedelta(days=10)
+        e = e[(e.time >= lo) & (e.time < hi)]
+    if f is not None:
+        e.to_pickle(f)
+    return e
+
+
+def katalog_olustur(dizin: Path, bas: str, son: str, onbellek: Path | None = None,
+                    surec: int = 1) -> pd.DataFrame:
+    """10 günlük dilimler + 1 gün örtüşme. Dilim sonuçları isteğe bağlı olarak önbelleğe yazılır."""
     gunler = pd.date_range(bas, son, freq="D", tz="UTC")
-    parcalar = []
-    for i in range(0, len(gunler), 10):  # 10 günlük dilimler + 1 gün örtüşme
-        dilim = gunler[max(i - 1, 0): i + 10]
-        v = varis_oku(dizin, dilim)
-        if len(v):
-            e = iliskilendir(v)
-            if len(e):
-                lo, hi = gunler[i], gunler[i] + pd.Timedelta(days=10)
-                parcalar.append(e[(e.time >= lo) & (e.time < hi)])
+    if onbellek is not None:
+        onbellek.mkdir(parents=True, exist_ok=True)
+    isler = [(dizin, gunler, i, onbellek) for i in range(0, len(gunler), 10)]
+    if surec > 1:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(surec) as ex:
+            parcalar = list(ex.map(_dilim_isle, isler))
+    else:
+        parcalar = [_dilim_isle(a) for a in isler]
+    parcalar = [p for p in parcalar if len(p)]
     ev = pd.concat(parcalar, ignore_index=True).sort_values("time").reset_index(drop=True)
     ev["lg"] = log_genlik(ev)
     return ev

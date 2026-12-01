@@ -55,7 +55,12 @@ def test():
     kat["time"] = pd.to_datetime(kat.time, utc=True, format="ISO8601")
     rapor = {}
     for ad, (b, s) in PENCERELER.items():
-        ev = ml.katalog_olustur(VARIS, b, s)
+        onbellek = KOK / "data" / "ml" / f"katalog_{ad}.pkl"
+        if onbellek.exists():
+            ev = pd.read_pickle(onbellek)
+        else:
+            ev = ml.katalog_olustur(VARIS, b, s, onbellek=KOK / "data" / "ml" / f"dilim_{ad}", surec=4)
+            ev.to_pickle(onbellek)
         ana = HEDEFLER[ad][0]
         k0 = kat.iloc[(kat.time - pd.Timestamp(ana[0], tz="UTC")).abs().argmin()]
         ofset, n_es = ml.buyukluk_kalibre(ev, kat)
@@ -69,7 +74,7 @@ def test():
         ev25 = ml.tekrarlayan_ml(ev25, ml.parca_oku(VARIS, gunler))
         gs = ml.gostergeler_ml(ev25, mc, gunler)
         a = ml.alarmlar_ml(gs)
-        gs.join(a).to_csv(cikti / f"gunluk_{ad}.csv")
+        gs.join(a.add_prefix("alarm_")).to_csv(cikti / f"gunluk_{ad}.csv")
         ev25.drop(columns=["genlik", "p_zaman"]).to_csv(cikti / f"olaylar_{ad}.csv", index=False)
         kat_p = kat[(kat.time >= pd.Timestamp(b, tz="UTC")) & (kat.time < pd.Timestamp(ana[0], tz="UTC"))
                     & (iz._uzaklik_km(k0.latitude, k0.longitude, kat.latitude, kat.longitude) <= 25)]
