@@ -110,3 +110,13 @@ M≥5,0, M≥6,0, M≥6,5 ve M≥7,0 deprem olasılığı; ayrıca 10 ve 30 yıl
 - Desteklenmeyen bileşenle hesaplanan sayılar yalnız duyarlılık olarak, yan sütunda verilir.
 - Yayımlanmış değerlerle (Parsons 2004; Murru vd. 2016) yan yana konur; bu bir tutarlılık
   kontrolüdür, sınama değildir.
+
+## Sapma (1 Aralık 2026, kod yazılırken, hiçbir sınama sonucu görülmeden önce)
+
+H2'nin temeli, Diri Fay Haritası izleri **kullanılmayan** (sızıntısız) hafıza modelidir. Ama Coulomb
+kaynak geometrisi izlerden alınırsa, kırılan parçalar üzerinde büyük negatif ΔCFF oluşur ve haritanın
+"yalnız son depremi yazma" sızıntısı saat kayması yoluyla geri girer. Bu yüzden **H2 birincil
+sınamasında Coulomb kaynakları yalnız dikdörtgendir** (merkez üssüne ortalanmış, en yakın GEM fayının
+mekanizması; iz geometrisi kullanılmaz). İz geometrili kaynaklarla yapılan H2 ikincil (betimsel) olarak
+raporlanır. H1'de (1975-2025, Marmara) kaynak geometrisi ön kayıttaki gibi kalır; ikincil olarak
+dikdörtgen geometriyle de puanlanır.
