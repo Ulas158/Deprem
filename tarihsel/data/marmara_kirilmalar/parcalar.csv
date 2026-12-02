@@ -1,0 +1,10 @@
+parca,ad,tur,lon0,lat0,lon1,lat1,not
+SAR,Saros Körfezi (deniz),dogrultu_atimli,26.10,40.50,26.72,40.60,Batı ucu belirsiz; 1659 ve 1912'nin batı kesimi
+GAN,Ganos (karada; Gaziköy-Saros arası),dogrultu_atimli,26.72,40.60,27.27,40.71,Hendek çalışmalarının yapıldığı karada kalan 45 km'lik kesim
+TEK,Tekirdağ Havzası güney kenarı (deniz),dogrultu_atimli,27.27,40.71,27.70,40.80,1912 kırığının denizdeki uzantısı (Armijo ve ark. 2005)
+BYK,Batı Yükselimi + Orta Havza (deniz),dogrultu_atimli,27.70,40.80,28.10,40.84,"1912 kırığının doğuya ne kadar uzandığı tartışmalı"
+OYK,Orta Yükselim / Kumburgaz (deniz; İstanbul açığı),dogrultu_atimli,28.10,40.84,28.65,40.87,Bilinen en uzun 'sessiz' kesim; Çağatay ve ark. 2025'e göre en riskli
+ADA,Adalar fayı / Çınarcık Havzası kuzey kenarı (deniz),dogrultu_atimli,28.65,40.87,29.15,40.72,1894 ve 1509 için en çok önerilen kesim
+CGN,Çınarcık Havzası güney kenarı (deniz; normal bileşenli),normal_egik,28.80,40.62,29.20,40.68,1754 ve 1894 için alternatif kesim (Pondard ve ark. 2007)
+IZM,İzmit Körfezi (Hersek-Gölcük),dogrultu_atimli,29.15,40.72,29.85,40.72,1999 ve 1719 kesimi; Gölcük hendeği burada
+IZD,İzmit doğusu karada (Gölcük-Sapanca-Akyazı),dogrultu_atimli,29.85,40.72,30.60,40.72,1719'un ve 1999'un karadaki doğu kısmı
