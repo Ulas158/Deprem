@@ -1,0 +1,30 @@
+{
+ "gozlenen_ort": 16.85675,
+ "gozlenen_min": 13,
+ "gozlenen_max": 21,
+ "beklenen_kayma_ort": 26.248762983768867,
+ "beklenen_p05": 20.186776310149845,
+ "beklenen_p95": 32.634502436420526,
+ "kesim_gozlenen": {
+  "SAR": 2.0,
+  "GAN": 2.41,
+  "TEK": 1.9,
+  "BYK": 1.36,
+  "OYK": 2.0,
+  "ADA": 1.75,
+  "CGN": 0.69,
+  "IZM": 3.16,
+  "IZD": 1.59
+ },
+ "kesim_beklenen_kayma": {
+  "SAR": 3.08,
+  "GAN": 3.06,
+  "TEK": 3.08,
+  "BYK": 3.09,
+  "OYK": 3.09,
+  "ADA": 3.09,
+  "CGN": 1.6,
+  "IZM": 3.07,
+  "IZD": 3.08
+ }
+}
