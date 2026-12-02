@@ -353,6 +353,9 @@ class State:
     ll: np.ndarray        # (G, S, K) birikmiş olabilirlik (olay terimleri − log S(e0))
     logprior_g: np.ndarray
     grid: list = field(default_factory=list)
+    ev_acc: np.ndarray | None = None   # (G,) ortak ağırlıklandırılmış kümelerin birikmiş log kanıtı
+    ess: list = field(default_factory=list)  # (yıl, ortalama etkin örnek oranı) kayıtları
+    ref_rate: np.ndarray | None = None  # (S,) sabit başvuru hızı: öncül ortalaması E[1/μ] (ızgara ve örnekten bağımsız)
 
 
 def init_state(sec: Sections, K: int, rng) -> State:
@@ -385,7 +388,8 @@ def init_state(sec: Sections, K: int, rng) -> State:
         ll[g] = -bpt_logS(e0, mu[g], a)
         logprior[g] = -0.5 * (eg / EPS_G_SD) ** 2
     logprior -= logsumexp(logprior)
-    return State(mu, alpha, last, ll, logprior, grid)
+    ref = np.einsum("g,gsk->s", np.exp(logprior), 1.0 / mu) / K
+    return State(mu, alpha, last, ll, logprior, grid, ev_acc=np.zeros(G), ref_rate=ref)
 
 
 def apply_event(st: State, year: float, rupt_k: list):
@@ -397,6 +401,70 @@ def apply_event(st: State, year: float, rupt_k: list):
         dt = year - st.last[:, ss, k]
         st.ll[:, ss, k] += bpt_logpdf(np.maximum(dt, 0.05), st.mu[:, ss, k], a)
         st.last[:, ss, k] = year
+
+
+def _systematic(logw: np.ndarray, rng) -> np.ndarray:
+    """(G, K) log ağırlıklardan satır başına sistematik yeniden örnekleme indeksleri."""
+    G, K = logw.shape
+    w = np.exp(logw - logsumexp(logw, axis=1, keepdims=True))
+    c = np.cumsum(w, axis=1)
+    c[:, -1] = 1.0
+    u = (rng.random((G, 1)) + np.arange(K)[None, :]) / K
+    return np.stack([np.searchsorted(c[g], u[g]) for g in range(G)]).clip(0, K - 1)
+
+
+def apply_event_fixed(st: State, year: float, rupt_k: list, rng, joint: bool = True, norm: str = "ref"):
+    """Düzeltilmiş olay güncellemesi (docs/onkayit_fay_hafizasi_duzeltme.md, bölüm 2 ve sapma 1).
+
+    norm: kırılan örneğin olay teriminin ölçeği.
+      "ref": f(Δt) / r_s, r_s = parçanın sabit başvuru hızı (öncül ortalaması E[1/μ]); geçerli önem
+             ağırlığı, μ'ye yanlılık getirmez (sapma 1, sentetik doğrulamadan sonra).
+      "mu":  f(Δt)·μ (ön kayıttaki ilk düzeltme; μ'yü uzun tarafa iter, sentetik dünyada yanlı çıktı).
+      "none": f(Δt) (PR #24).
+    joint: depremin dokunduğu parça kümesi A ortak ağırlıkla yeniden örneklenir (Boyen-Koller).
+    joint=False ve norm="none" PR #24'teki (hatalı) güncellemeyle aynıdır.
+    """
+    K = len(rupt_k)
+    nonempty = [ss for ss in rupt_k if len(ss)]
+    if not nonempty:
+        return
+    A = np.unique(np.concatenate(nonempty))
+    pos = {s: j for j, s in enumerate(A)}
+    R = np.zeros((len(A), K), bool)
+    for k, ss in enumerate(rupt_k):
+        if len(ss):
+            R[[pos[s] for s in ss], k] = True
+    a = st.alpha[:, None, None]
+    last = st.last[:, A, :]
+    mu = st.mu[:, A, :]
+    ll = st.ll[:, A, :]
+    dt = year - last
+    ev_term = bpt_logpdf(np.maximum(dt, 0.05), mu, a)
+    if norm == "mu":
+        ev_term = ev_term + np.log(mu)
+    elif norm == "ref":
+        ev_term = ev_term - np.log(st.ref_rate[A])[None, :, None]
+    Rb = R[None]
+    if not joint:
+        st.ll[:, A, :] = np.where(Rb, ll + ev_term, ll)
+        st.last[:, A, :] = np.where(Rb, year, last)
+        return
+    logS = bpt_logS(np.maximum(dt, 1e-6), mu, a)
+    full = ll + np.where(Rb, ev_term, logS)            # (G, |A|, K)
+    W = full.sum(1)                                    # (G, K) ortak log ağırlık
+    st.ev_acc += logsumexp(W, axis=1) - np.log(K)
+    wn = np.exp(W - logsumexp(W, axis=1, keepdims=True))
+    st.ess.append((year, float((1.0 / (wn ** 2).sum(1)).mean() / K)))
+    idx = _systematic(W, rng)                          # (G, K)
+    new_last = np.where(Rb, year, last)
+    gi = np.arange(len(st.alpha))[:, None, None]
+    ai = np.arange(len(A))[None, :, None]
+    new_last = new_last[gi, ai, idx[:, None, :]]
+    new_mu = mu[gi, ai, idx[:, None, :]]
+    st.last[:, A, :] = new_last
+    st.mu[:, A, :] = new_mu
+    # eşit ağırlık: y anındaki tam ağırlık (ll + log S(y − son)) sıfır
+    st.ll[:, A, :] = -bpt_logS(np.maximum(year - new_last, 1e-6), new_mu, a)
 
 
 def forecast_year(st: State, Y: float) -> dict:
@@ -422,7 +490,8 @@ def forecast_year(st: State, Y: float) -> dict:
         pR_g[g] = (w * h).sum(1)
         pR0_g[g] = h.mean(1)
         pP_g[g] = (-np.expm1(-1.0 / st.mu[g])).mean(1)
-    lg = st.logprior_g + TAU * m_gs.sum(1)
+    acc = st.ev_acc if st.ev_acc is not None else 0.0
+    lg = st.logprior_g + TAU * (m_gs.sum(1) + acc)
     wg = np.exp(lg - logsumexp(lg))
     w0 = np.exp(st.logprior_g)
     return {"pR": wg @ pR_g, "pR0": w0 @ pR0_g, "pP": wg @ pP_g, "pP0": w0 @ pP_g, "wg": wg}
@@ -442,7 +511,8 @@ def multi_year_prob(st: State, Y: float, H: float, weighted: bool = True):
         m_gs[g] = logsumexp(lw, axis=1) - np.log(K)
         w = np.exp(lw - logsumexp(lw, axis=1, keepdims=True)) if weighted else np.full((S, K), 1.0 / K)
         out[g] = (w * pH).sum(1)
-    lg = st.logprior_g + (TAU * m_gs.sum(1) if weighted else 0)
+    acc = st.ev_acc if st.ev_acc is not None else 0.0
+    lg = st.logprior_g + (TAU * (m_gs.sum(1) + acc) if weighted else 0)
     wg = np.exp(lg - logsumexp(lg))
     poisson = np.stack([(-np.expm1(-H / st.mu[g])).mean(1) for g in range(G)])
     return wg @ out, wg @ poisson, wg
