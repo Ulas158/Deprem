@@ -106,3 +106,11 @@ Ayrıca, açıklama için: R'nin öğrendiği α'nın zaman içindeki ağırlık
 ## Sapmalar
 
 (Henüz yok.)
+
+**Sapma 1 (2 Aralık 2026, sonuçların bir kısmı görüldükten sonra; karar vermeyen ek inceleme):**
+F'nin ilk tohumu bittiğinde F'nin Poisson'dan belirgin iyi puan aldığı, ancak P ve R'nin bölge düzeyinde
+ortalama yıllık olasılığı (~%4-5) gözlenenden (~%1,5) çok yüksek verdiği, F'nin ise (~%1,2) gerçeğe yakın
+olduğu görüldü. Farkın "hafızadan" mı yoksa "ortalama seviyeden" mi geldiğini ayırmak için iki ek tablo
+eklendi: (a) F'nin kendi hafızasız eşi FP (aynı ızgara ağırlıkları ve aynı μ ile Poisson; `forecast_year`
+çıktısı `pP`, bölgeye aynı dönüşümle) ve F − FP farkı; (b) dönem başına ortalama yıllık olasılıklar.
+Bunlar ön kayıt dışıdır, karar vermez; K1-K8 kuralları ve kararları değişmez.
