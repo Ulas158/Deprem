@@ -146,6 +146,7 @@ büyüklükleri korunur, zamanları 1998-2025 içinde rastgele dağıtılır (za
 eğitimde bulunan "en iyi" tutturma oranı, gerçek katalogdakiyle karşılaştırılır.
 
 **Karar.** Aramayla bulunan bileşim ancak (a) 2020-2025'te tutturma oranı alarm oranından anlamlı yüksekse
-(binom, p < 0,01) **ve** (b) aynı alarm oranında, zamanı hiç kullanmayan sabit harita (ilk turun 5 km parça
-modeli, yalnız arka plan) en az kadar iyiyse "zaman bilgisi taşıyor" denir. (b) sağlanmazsa başarı yalnız
+(binom, p < 0,01) **ve** (b) aynı alarm oranında, zamanı hiç kullanmayan sabit haritadan (ilk turun 5 km parça
+modeli, yalnız arka plan, eğitim sonu sayımlarıyla dondurulmuş) daha çok deprem tutturuyorsa "zaman bilgisi
+taşıyor" denir. (b) sağlanmazsa başarı yalnız
 "nerede" bilgisidir. Eğitimdeki tutturma oranı başarı sayılmaz (87.480 deneme yapıldı).
