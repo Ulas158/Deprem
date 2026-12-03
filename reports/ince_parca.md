@@ -62,3 +62,39 @@ zaman kestirimi değildir ve 11 olayla bir sonuç çıkarılamaz.
 - Tek bölge, tek dönem (16 yıl); M≥4 olay sayısı 89.
 - Başvuru ETAS'ı pencere sayılarıyla uydurulan basit bir sürüm; pencere içinde doğan depremlerin artçıları sayılmıyor.
 - Küçük deprem eşiği Mc = 3,1 (2003-2009 kataloğuna göre); daha küçük depremler kullanılmadı.
+
+---
+
+# Ek deneme 2: "Tutturana kadar ayar ara" (depremden depreme, geri dönüşlü)
+
+Kurallar aramadan önce yazıldı: `docs/onkayit_ince_parca.md`, "Ek deneme 2". Kod: `scripts/ince_parca_arama.py`.
+Tablolar: `reports/tables/ince_parca/arama/`.
+
+## Kısa özet (sade dille)
+
+- Fay 0,5 km'lik noktalara bölündü; 87.480 farklı ayar (parça boyu 0,5-20 km, artçı ayarları, sessizleşme,
+  b-değeri, biriken yük) denendi. Model her 3 ayda fay boyunun %5'ine "alarm" veriyor; deprem alarmdaki yere
+  düşerse "tuttu" sayılıyor (şansla beklenen: %5).
+- **Bütün depremleri tutturan ayar yok.** 2003-2019'daki 63 depremin hepsini tutturan tek bir ayar bile çıkmadı;
+  en iyisi 25'ini (%40) tutturdu. Adım adım ilerlerken "sıradaki depremi" tutturma oranı %29 (18/63).
+- **Bu %40 ezber.** Depremlerin zamanları karıştırılmış (zaman bilgisi olmayan) 10 sahte katalogda aynı arama
+  %36-%43 buldu; yani gerçek katalogda bulunan başarı, zaman bilgisi olmayan veride de çıkıyor.
+- **Kilitli 2020-2025 sınavı:** aramayla bulunan en iyi ayar 39 depremin 7'sini tutturdu (%18; şans %5).
+  Zamanı hiç kullanmayan basit sabit harita (5 km parça, yalnız geçmişte nerede deprem olduğu) aynı alarm
+  payıyla 15'ini tutturdu (%38). **Uzun aramayla bulunan ayar, basit haritadan daha kötü.**
+- Sonuç (ön kayıtlı karar): şanstan iyi (p = 0,004) ama sabit haritayı geçemedi, yani **zaman bilgisi taşımıyor**.
+  Geçmişe göre ayar aramak geleceği daha iyi bilmeyi sağlamadı; tersine bozdu.
+
+## Ayrıntı
+
+| katalog | eğitim depremi | aramanın en iyisi (eğitim) | adım adım sıradakini tuttu | 2020-2025 (aramanın en iyisi) | 2020-2025 (sabit harita) |
+|:--|--:|--:|--:|--:|--:|
+| gerçek | 63 | 25 (%40) | 18 (%29) | 7/39 (%18), alarm %5,4 | 15/39 (%38), alarm %6,0 |
+| sahte 1-10 (zaman karıştırılmış) | 84-104 | %36-%43 | %25-%37 | %26-%41 | %23-%39 |
+
+Sahte kataloglarda daha çok eğitim depremi var, çünkü 1999 İzmit artçıları zamanları karıştırılınca 2003 sonrasına dağılıyor.
+
+**Neden 0,5 km'nin altına inilmedi?** Deprem yerlerinin belirsizliği Marmara'da birkaç km; 0,5 km'den küçük parçalar
+bu belirsizliğin içinde kalıyor, ek bilgi taşıyamaz. İlk turda 1 km ile 5 km arasında fark da yoktu.
+**Kaya verisi 15 parametresi** (`kaya_verisi_15_parametre.md`) fiziksel kırılma benzetiminin (mekanik model)
+ayarlarıdır, bu istatistiksel modelin değil; onlar önceki "mekanik ikinci tur" işinde tarandı (5 depremin 5'i ıskalandı).

@@ -64,7 +64,7 @@ def _resample(c: np.ndarray, step: float) -> np.ndarray:
     return np.c_[np.interp(t, s, c[:, 0]), np.interp(t, s, c[:, 1])]
 
 
-def load_atoms(tdfh: Path, gem_faults: pd.DataFrame | None, region: Region = MARMARA) -> pd.DataFrame:
+def load_atoms(tdfh: Path, gem_faults: pd.DataFrame | None, region: Region = MARMARA, step: float = ATOM_KM) -> pd.DataFrame:
     """TDFH izlerini 1 km atomlara böl. Dönen: x, y, lat, lon, ad, ic (kutu içi), kayma_hizi."""
     d = json.loads(Path(tdfh).read_text())
     lo0, lo1 = region.min_lon - MARGIN_DEG / np.cos(np.radians(LAT0)), region.max_lon + MARGIN_DEG / np.cos(np.radians(LAT0))
@@ -81,12 +81,12 @@ def load_atoms(tdfh: Path, gem_faults: pd.DataFrame | None, region: Region = MAR
             if not m.any():
                 continue
             xy = xy_km(c[:, 1], c[:, 0])
-            r = _resample(xy, ATOM_KM)
+            r = _resample(xy, step)
             pts.append(r)
             names += [f["properties"].get("FAY_ADI") or ""] * len(r)
     P = np.vstack(pts)
     # çok yakın (aynı izin parçalı çizimleri) atomları birleştir: 0,5 km ızgarada tekilleştir
-    key = np.round(P / 0.5).astype(int)
+    key = np.round(P / (0.5 * step)).astype(int)
     _, idx = np.unique(key, axis=0, return_index=True)
     idx = np.sort(idx)
     P = P[idx]
@@ -124,7 +124,7 @@ def atom_graph(a: pd.DataFrame):
     return G, comp
 
 
-def make_pieces(a: pd.DataFrame, comp: np.ndarray, L, seed: int = 0) -> np.ndarray:
+def make_pieces(a: pd.DataFrame, comp: np.ndarray, L, seed: int = 0, step: float = ATOM_KM) -> np.ndarray:
     """Her bağlı bileşeni ~L km'lik yoğun kümelere böl (k-ortalama). Dönen: atom başına parça no."""
     xy = a[["x", "y"]].to_numpy()
     out = np.empty(len(a), int)
@@ -132,7 +132,11 @@ def make_pieces(a: pd.DataFrame, comp: np.ndarray, L, seed: int = 0) -> np.ndarr
     rng = np.random.default_rng(seed)
     for c in np.unique(comp):
         idx = np.flatnonzero(comp == c)
-        if L == "bilesen" or len(idx) <= (1 if L == "bilesen" else L):
+        if L != "bilesen" and L <= step:
+            out[idx] = nxt + np.arange(len(idx))
+            nxt += len(idx)
+            continue
+        if L == "bilesen" or len(idx) * step <= L:
             out[idx] = nxt
             nxt += 1
             continue
@@ -140,7 +144,7 @@ def make_pieces(a: pd.DataFrame, comp: np.ndarray, L, seed: int = 0) -> np.ndarr
             out[idx] = nxt + np.arange(len(idx))
             nxt += len(idx)
             continue
-        k = int(np.ceil(len(idx) * ATOM_KM / L))
+        k = int(np.ceil(len(idx) * step / L))
         # yayılmış başlangıç: bileşen içinde ana eksen boyunca sıralı eşit aralıklı atomlar
         p = xy[idx] - xy[idx].mean(0)
         u = np.linalg.svd(p, full_matrices=False)[2][0]
