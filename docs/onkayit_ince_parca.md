@@ -94,4 +94,21 @@ bulunmaz; Marmara'da M≥6,5 sayısı bu sınama için yetersizdir.
 
 ## 5. Sapmalar
 
-(henüz yok)
+*Aşağıdakiler 3 Aralık 2026'da, ana sonuçlar görüldükten sonra yazıldı. Hiçbiri karar kurallarını değiştirmez;
+yalnız uygulamada yapılan seçimleri ve sayıları açıkça kaydeder.*
+
+1. **Olay sayısı.** Bölüm 0'daki "yüzlerce olay" ifadesi M≥4 için abartılıydı: 2010-2025 sınamasında faya
+   ≤ 10 km M≥4 olay sayısı 89 (kutudaki 128 M≥4'ün çoğu; 2003-2025 toplam 102), M≥3,5 için 234.
+   Mc_f = 3,1 (2003-2009 yıllık değerler 3,1 / 3,1 / 3,0 / 2,9 / 2,9 / 2,9 / 2,8).
+2. **Uydurma yöntemi.** (α, c, p, d0) bir ızgarada (α ∈ {0,8; 1,2; 1,6; 2,0}, c ∈ {0,01; 0,1} gün,
+   p ∈ {1,0; 1,15; 1,3}, d0 ∈ {1; 3; 8} km), (μ, K) her ızgara noktasında L-BFGS ile en çok olabilirlikle
+   bulundu (profil olabilirlik). Parça modelleri kendi ızgara noktalarını ayrı seçti.
+3. **H2-H5 tetiklenme çekirdeği.** H2-H5'te tetiklenme biçimi (α, c, p, d0), o yıl R0'ın seçtiği ızgara
+   noktasında sabit tutuldu; yalnız μ, K ve hipotezin kendi parametresi (w ya da β) uyduruldu.
+4. **Karıştırma ayrıntıları.** H3-H5: her karıştırmada 10 km parçalar bir permütasyonla eşlendi; her atom,
+   eşlendiği parçanın rastgele bir atomunun z değerini aldı (bütün pencerelerde aynı eşleme, zaman yapısı
+   korunur). H2: her tetikleyici için "fay boyu uzaklık / düz uzaklık" oranları o tetikleyicinin atomları
+   arasında karıştırıldı (uzaklık dağılımı korunur, hangi atomun bağlı olduğu bozulur).
+5. **Sonradan eklenen denetimler (karar vermez).** `scripts/ince_parca_ek.py`: R0'a parça modelleriyle aynı
+   düzgün taban eklenmiş sürüm (R0_taban), 2 ve 10 km Gauss genişliği, fay boyunca düzgün Poisson ve
+   düzgün arka planlı ETAS. Amaç: K2'deki kazancın R0'ın zayıf arka planından mı geldiğini görmek.
