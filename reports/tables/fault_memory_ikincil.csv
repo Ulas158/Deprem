@@ -1,0 +1,12 @@
+karşılaştırma,olay,olay başına kazanç,%95 GA,p (tek yönlü)
+"Yalnız öncül (ağırlıksız) − hafızasız, ana şoklar",38,-1.105,"[-1.769, -0.703]",1.0
+Plasebo: tarihleri karıştırılmış geçmiş − hafızasız,38,0.051,"[-0.010, +0.102]",0.0465
+"Hafızalı, taban karışımı olmadan − hafızasız",38,0.066,"[+0.001, +0.117]",0.0245
+"Eşik M≥6.0, ana şoklar",79,-0.037,"[-0.098, +0.045]",0.8161
+"Eşik M≥7.0, ana şoklar",20,0.091,"[+0.035, +0.175]",0.0015
+Diri Fay Haritası izleri olmadan (sızıntı kontrolü): H1,38,0.038,"[-0.001, +0.075]",0.0285
+Diri Fay Haritası izleri olmadan (sızıntı kontrolü): H2,35,0.015,"[-0.031, +0.048]",0.2309
+"Plasebo, Diri Fay Haritası izleri olmadan: H1",38,0.029,"[-0.014, +0.069]",0.0845
+"Plasebo, Diri Fay Haritası izleri olmadan: H2",35,0.002,"[-0.048, +0.040]",0.4118
+"Marmara alt bölgesi, ana şoklar",4,0.054,"[-0.033, +0.355]",0.1479
+"Marmara, ETAS × çarpan − ETAS",3,0.091,"[-0.006, +0.416]",0.066

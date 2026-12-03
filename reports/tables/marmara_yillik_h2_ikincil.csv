@@ -1,0 +1,14 @@
+karşılaştırma,olay,olay başına kazanç,%95 GA,p (tek yönlü)
+Hafıza (izsiz) − hafızasız,38,0.038,"[-0.001, +0.074]",0.0265
+Hafıza + saat kayması − hafızasız,38,0.044,"[+0.011, +0.082]",0.008
+Δσ = 1 MPa: saat kaymalı − hafıza,38,0.013,"[-0.010, +0.044]",0.1529
+Δσ = 10 MPa: saat kaymalı − hafıza,38,0.001,"[-0.001, +0.004]",0.1189
+Eşik M≥6.0: saat kaymalı − hafıza,79,-0.013,"[-0.029, -0.004]",0.998
+Eşik M≥7.0: saat kaymalı − hafıza,20,0.017,"[+0.001, +0.049]",0.0175
+Geniş Marmara parçaları: saat kaymalı − hafıza,6,0.01,"[+0.001, +0.033]",0.0135
+İz geometrili Coulomb kaynakları (sızıntı riski): hafıza − hafızasız,38,0.038,"[-0.002, +0.073]",0.0335
+İz geometrili Coulomb kaynakları (sızıntı riski): saat kaymalı − hafıza,38,0.007,"[+0.001, +0.015]",0.006
+Diri Fay Haritası izli hafıza temeli (PR #24 birincili): hafıza − hafızasız,38,0.06,"[+0.007, +0.105]",0.0165
+Diri Fay Haritası izli hafıza temeli (PR #24 birincili): saat kaymalı − hafıza,38,-0.037,"[-0.138, +0.014]",0.6642
+Olay terimi düzeltilmiş hafıza (ön kayıt sonrası): hafıza − hafızasız,38,0.007,"[-0.062, +0.078]",0.4043
+Olay terimi düzeltilmiş hafıza (ön kayıt sonrası): saat kaymalı − hafıza,38,-0.011,"[-0.044, +0.020]",0.7631

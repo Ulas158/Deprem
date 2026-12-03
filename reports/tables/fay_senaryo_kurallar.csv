@@ -1,0 +1,6 @@
+kural,karşılaştırma,bölge,ortalama fark (puan),SH (puan),tohum farkları (puan),kural sağlandı
+K1,istanbul_1894 − istanbul_1766,Orta Marmara (İstanbul açıkları),1.31,0.14,+1.5 / +1.4 / +1.0,False
+K1 (bilgi: OYK),istanbul_1894 − istanbul_1766,Orta Yükselim / Kumburgaz (OYK),0.7,0.16,+0.9 / +0.8 / +0.4,False
+K1 (bilgi: OYK),istanbul_1894 − istanbul_1766,Ganos-İzmit ana Marmara fayı,1.1,0.25,+1.4 / +1.3 / +0.6,False
+K2,karma − temel,Ganos-İzmit ana Marmara fayı,2.61,0.31,+2.6 / +3.1 / +2.1,True
+K2,karma − temel,Orta Marmara (İstanbul açıkları),1.96,0.18,+1.6 / +2.0 / +2.3,False

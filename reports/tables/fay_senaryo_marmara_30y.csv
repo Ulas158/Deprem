@@ -1,0 +1,13 @@
+sürüm,bölge,30 yıl hafızalı,tohum aralığı,30 yıl hafızasız
+temel,Ganos-İzmit ana Marmara fayı,0.255,0.253-0.257,0.252
+temel,Orta Marmara (İstanbul açıkları),0.09,0.090-0.091,0.091
+temel,Orta Yükselim / Kumburgaz (OYK),0.043,0.043-0.044,0.044
+karma,Ganos-İzmit ana Marmara fayı,0.281,0.277-0.284,0.282
+karma,Orta Marmara (İstanbul açıkları),0.11,0.107-0.113,0.096
+karma,Orta Yükselim / Kumburgaz (OYK),0.053,0.048-0.056,0.045
+istanbul_1766,Ganos-İzmit ana Marmara fayı,0.283,0.279-0.289,0.282
+istanbul_1766,Orta Marmara (İstanbul açıkları),0.109,0.106-0.114,0.095
+istanbul_1766,Orta Yükselim / Kumburgaz (OYK),0.052,0.048-0.056,0.043
+istanbul_1894,Ganos-İzmit ana Marmara fayı,0.294,0.285-0.303,0.287
+istanbul_1894,Orta Marmara (İstanbul açıkları),0.122,0.121-0.124,0.1
+istanbul_1894,Orta Yükselim / Kumburgaz (OYK),0.059,0.057-0.060,0.048

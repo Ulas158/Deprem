@@ -1,0 +1,7 @@
+karşılaştırma,olay,olay başına kazanç,%95 GA,p (tek yönlü)
+Normalize edilmemiş kazanç (zaman + yer) − ETAS,46,-0.642,"[-1.328, +0.023]",0.965
+Dikdörtgen kaynak geometrisi − ETAS,46,-0.088,"[-0.433, +0.142]",0.7386
+ETAS − Poisson (durağan),46,1.254,"[+0.143, +3.753]",0.0105
+ETAS + Coulomb − Poisson (durağan),46,0.756,"[-0.655, +3.684]",0.1659
+"Izgaradan seçilen ayar (0.1_0.01), yalnız 2000-2025",24,-0.24,"[-0.707, +0.155]",0.8731
+"Eşik M≥5,5",12,0.016,"[-0.750, +0.392]",0.4283
