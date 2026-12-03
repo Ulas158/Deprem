@@ -1,0 +1,289 @@
+{
+ "K1": {
+  "dLL": -1.7017091287355655,
+  "p": 0.5166666666666667,
+  "karar": "şanstan ayırt edilemiyor (K8: sınama zayıf; sonuç kanıt değil)"
+ },
+ "K8": {
+  "guc": 0.0,
+  "yanlis_alarm_P_dunyasi": 0.0,
+  "dLL_P_dunyasi_q": [
+   -3.5873206069583703,
+   -1.8994354360722667,
+   -1.0913857597166523
+  ],
+  "dLL_R_dunyasi_q": [
+   -2.807153709099112,
+   -1.7293686866255875,
+   -0.9525858434349913
+  ],
+  "n": [
+   300,
+   300
+  ]
+ },
+ "K2": {
+  "dLL": 6.834588863097437,
+  "isaret_k": 0,
+  "n": 8,
+  "p": 1.0,
+  "karar": "şanstan ayırt edilemiyor",
+  "tohum_dLL": [
+   6.837434449795246,
+   6.853756393496056,
+   6.809506412970393
+  ]
+ },
+ "K3": {
+  "dLL": -8.536297991833003,
+  "karar": "F daha iyi (kanıt zayıf)"
+ },
+ "K1_isaret": {
+  "k": 8,
+  "n": 8,
+  "p": 0.00390625
+ },
+ "K4": {
+  "dLL_kesim": 0.8143806667045936,
+  "dLL_kesim_R05": 1.0067446482767082,
+  "dLL_kesim_yapay_P_q": [
+   -22.71968492815275,
+   -2.604204555036432,
+   -0.5074997263797235
+  ]
+ },
+ "K5": {
+  "R-P": 0.40518267806861274,
+  "F-P": 2.61104167381761,
+  "R-F": -2.205858995748997
+ },
+ "K6": {
+  "dLL": -3.325115995962122
+ },
+ "toplam_LL": {
+  "P": -47.914329184829725,
+  "R": -49.61603831356529,
+  "R05": -51.23944518079185,
+  "F": -41.07974032173229,
+  "FP": -41.71920066073645
+ },
+ "ek_F_eksi_FP": {
+  "dLL": 0.6394603390041596,
+  "isaret": [
+   8,
+   0.00390625
+  ]
+ },
+ "ek_R_eksi_P_isaret_tum_yillar": 0.7680608365019012,
+ "alfa_2025": {
+  "0.3": 0.0010701197128575256,
+  "0.5": 0.4856038111226251,
+  "0.7": 0.43263677428581737,
+  "0.9": 0.08068929487869868
+ },
+ "F_olaylari_marmara": [
+  {
+   "year": 1509.69,
+   "latitude": 41.02,
+   "longitude": 28.79,
+   "mag": 7.15,
+   "src": "tarihsel"
+  },
+  {
+   "year": 1556.36,
+   "latitude": 40.33,
+   "longitude": 27.85,
+   "mag": 6.59,
+   "src": "tarihsel"
+  },
+  {
+   "year": 1659.13,
+   "latitude": 40.71,
+   "longitude": 27.26,
+   "mag": 7.1,
+   "src": "tarihsel"
+  },
+  {
+   "year": 1719.4,
+   "latitude": 40.73,
+   "longitude": 29.78,
+   "mag": 6.75,
+   "src": "tarihsel"
+  },
+  {
+   "year": 1737.18,
+   "latitude": 40.22,
+   "longitude": 26.97,
+   "mag": 7.37,
+   "src": "tarihsel"
+  },
+  {
+   "year": 1737.5,
+   "latitude": 41.0,
+   "longitude": 29.0,
+   "mag": 6.22,
+   "src": "tarihsel"
+  },
+  {
+   "year": 1754.67,
+   "latitude": 40.65,
+   "longitude": 30.12,
+   "mag": 6.89,
+   "src": "tarihsel"
+  },
+  {
+   "year": 1763.67,
+   "latitude": 41.0,
+   "longitude": 29.0,
+   "mag": 6.22,
+   "src": "tarihsel"
+  },
+  {
+   "year": 1766.39,
+   "latitude": 40.84,
+   "longitude": 29.46,
+   "mag": 6.76,
+   "src": "tarihsel"
+  },
+  {
+   "year": 1766.59,
+   "latitude": 40.66,
+   "longitude": 27.11,
+   "mag": 7.08,
+   "src": "tarihsel"
+  },
+  {
+   "year": 1794.59,
+   "latitude": 40.21,
+   "longitude": 29.66,
+   "mag": 6.08,
+   "src": "tarihsel"
+  },
+  {
+   "year": 1855.32,
+   "latitude": 40.2,
+   "longitude": 29.1,
+   "mag": 6.7,
+   "src": "tarihsel"
+  },
+  {
+   "year": 1863.85,
+   "latitude": 40.37,
+   "longitude": 29.07,
+   "mag": 6.28,
+   "src": "tarihsel"
+  },
+  {
+   "year": 1865.15,
+   "latitude": 40.3,
+   "longitude": 26.02,
+   "mag": 6.41,
+   "src": "tarihsel"
+  },
+  {
+   "year": 1877.78,
+   "latitude": 40.7,
+   "longitude": 27.59,
+   "mag": 6.3,
+   "src": "tarihsel"
+  },
+  {
+   "year": 1878.3,
+   "latitude": 40.74,
+   "longitude": 30.11,
+   "mag": 6.25,
+   "src": "tarihsel"
+  },
+  {
+   "year": 1894.52,
+   "latitude": 40.94,
+   "longitude": 29.04,
+   "mag": 6.71,
+   "src": "tarihsel"
+  },
+  {
+   "year": 1912.61,
+   "latitude": 40.73,
+   "longitude": 27.12,
+   "mag": 7.23,
+   "src": "aletsel"
+  },
+  {
+   "year": 1912.61,
+   "latitude": 40.4,
+   "longitude": 27.4,
+   "mag": 6.23,
+   "src": "aletsel"
+  },
+  {
+   "year": 1912.7,
+   "latitude": 40.68,
+   "longitude": 27.2,
+   "mag": 6.72,
+   "src": "aletsel"
+  },
+  {
+   "year": 1935.01,
+   "latitude": 40.62,
+   "longitude": 27.45,
+   "mag": 6.34,
+   "src": "aletsel"
+  },
+  {
+   "year": 1935.01,
+   "latitude": 40.66,
+   "longitude": 27.56,
+   "mag": 6.01,
+   "src": "aletsel"
+  },
+  {
+   "year": 1943.47,
+   "latitude": 40.5,
+   "longitude": 30.52,
+   "mag": 6.44,
+   "src": "aletsel"
+  },
+  {
+   "year": 1963.71,
+   "latitude": 40.7,
+   "longitude": 29.16,
+   "mag": 6.14,
+   "src": "aletsel"
+  },
+  {
+   "year": 1964.77,
+   "latitude": 40.24,
+   "longitude": 28.22,
+   "mag": 6.8,
+   "src": "aletsel"
+  },
+  {
+   "year": 1975.23,
+   "latitude": 40.42,
+   "longitude": 26.14,
+   "mag": 6.7,
+   "src": "aletsel"
+  },
+  {
+   "year": 1983.51,
+   "latitude": 40.32,
+   "longitude": 27.22,
+   "mag": 6.1,
+   "src": "aletsel"
+  },
+  {
+   "year": 1999.63,
+   "latitude": 40.75,
+   "longitude": 29.97,
+   "mag": 7.6,
+   "src": "aletsel"
+  },
+  {
+   "year": 2025.31,
+   "latitude": 40.83,
+   "longitude": 28.23,
+   "mag": 6.2,
+   "src": "aletsel"
+  }
+ ]
+}

@@ -1,0 +1,474 @@
+{
+ "mc": 2.8000000000000003,
+ "A_orta_marmara": {
+  "esikler": {
+   "I1": 4.1764705882352935,
+   "I2": -0.5860045482952352,
+   "I3": 9.63888888888889
+  },
+  "M5.0": {
+   "hedefler": [
+    {
+     "time": "2019-09-26 10:59:25.913000+00:00",
+     "mag": "5.67",
+     "latitude": "40.8901",
+     "longitude": "28.1928"
+    },
+    {
+     "time": "2025-04-23 09:49:10+00:00",
+     "mag": "6.2",
+     "latitude": "40.854",
+     "longitude": "28.226"
+    },
+    {
+     "time": "2025-10-02 11:55:03.928000+00:00",
+     "mag": "5.06",
+     "latitude": "40.7641",
+     "longitude": "27.9515"
+    }
+   ],
+   "sonuc": {
+    "I1": {
+     "tau": 0.02525077827741266,
+     "n": 3,
+     "h": 0,
+     "kazanc": 0.0,
+     "p": 1.0,
+     "yakalanan": [
+      false,
+      false,
+      false
+     ]
+    },
+    "I2": {
+     "tau": 0.987201660325147,
+     "n": 3,
+     "h": 3,
+     "kazanc": 1.0129642606867555,
+     "p": 0.962094277134717,
+     "yakalanan": [
+      true,
+      true,
+      true
+     ]
+    },
+    "I3": {
+     "tau": 0.03216879972327914,
+     "n": 3,
+     "h": 0,
+     "kazanc": 0.0,
+     "p": 1.0,
+     "yakalanan": [
+      false,
+      false,
+      false
+     ]
+    },
+    "birlesik": {
+     "tau": 0.987201660325147,
+     "n": 3,
+     "h": 3,
+     "kazanc": 1.0129642606867555,
+     "p": 0.962094277134717,
+     "yakalanan": [
+      true,
+      true,
+      true
+     ]
+    }
+   }
+  },
+  "M5.0_egitim": {
+   "I1": {
+    "tau": 0.044906900328587074,
+    "n": 1,
+    "h": 0,
+    "kazanc": 0.0,
+    "p": 1.0,
+    "yakalanan": [
+     false
+    ]
+   },
+   "I2": {
+    "tau": 0.0,
+    "n": 1,
+    "h": 0,
+    "kazanc": NaN,
+    "p": 1.0,
+    "yakalanan": [
+     false
+    ]
+   },
+   "I3": {
+    "tau": 0.0416210295728368,
+    "n": 1,
+    "h": 0,
+    "kazanc": 0.0,
+    "p": 1.0,
+    "yakalanan": [
+     false
+    ]
+   },
+   "birlesik": {
+    "tau": 0.08652792990142388,
+    "n": 1,
+    "h": 0,
+    "kazanc": 0.0,
+    "p": 1.0,
+    "yakalanan": [
+     false
+    ]
+   }
+  },
+  "M4.0": {
+   "hedefler": [
+    {
+     "time": "2019-09-24 08:00:24.128000+00:00",
+     "mag": "4.67",
+     "latitude": "40.8668",
+     "longitude": "28.2056"
+    },
+    {
+     "time": "2019-09-26 10:59:25.913000+00:00",
+     "mag": "5.67",
+     "latitude": "40.8901",
+     "longitude": "28.1928"
+    },
+    {
+     "time": "2020-01-11 13:37:37.112000+00:00",
+     "mag": "4.7",
+     "latitude": "40.8813",
+     "longitude": "28.2375"
+    },
+    {
+     "time": "2020-09-24 13:38:31.610000+00:00",
+     "mag": "4.2",
+     "latitude": "40.8321",
+     "longitude": "28.1382"
+    },
+    {
+     "time": "2025-04-23 09:49:10+00:00",
+     "mag": "6.2",
+     "latitude": "40.854",
+     "longitude": "28.226"
+    },
+    {
+     "time": "2025-10-02 11:55:03.928000+00:00",
+     "mag": "5.06",
+     "latitude": "40.7641",
+     "longitude": "27.9515"
+    }
+   ],
+   "sonuc": {
+    "I1": {
+     "tau": 0.02525077827741266,
+     "n": 6,
+     "h": 0,
+     "kazanc": 0.0,
+     "p": 1.0,
+     "yakalanan": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ]
+    },
+    "I2": {
+     "tau": 0.987201660325147,
+     "n": 6,
+     "h": 6,
+     "kazanc": 1.0129642606867555,
+     "p": 0.9256253980953735,
+     "yakalanan": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "I3": {
+     "tau": 0.03216879972327914,
+     "n": 6,
+     "h": 0,
+     "kazanc": 0.0,
+     "p": 1.0,
+     "yakalanan": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ]
+    },
+    "birlesik": {
+     "tau": 0.987201660325147,
+     "n": 6,
+     "h": 6,
+     "kazanc": 1.0129642606867555,
+     "p": 0.9256253980953735,
+     "yakalanan": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   }
+  },
+  "M4.0_egitim": {
+   "I1": {
+    "tau": 0.044906900328587074,
+    "n": 4,
+    "h": 0,
+    "kazanc": 0.0,
+    "p": 1.0,
+    "yakalanan": [
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "I2": {
+    "tau": 0.0,
+    "n": 4,
+    "h": 0,
+    "kazanc": NaN,
+    "p": 1.0,
+    "yakalanan": [
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "I3": {
+    "tau": 0.0416210295728368,
+    "n": 4,
+    "h": 0,
+    "kazanc": 0.0,
+    "p": 1.0,
+    "yakalanan": [
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "birlesik": {
+    "tau": 0.08652792990142388,
+    "n": 4,
+    "h": 0,
+    "kazanc": 0.0,
+    "p": 1.0,
+    "yakalanan": [
+     false,
+     false,
+     false,
+     false
+    ]
+   }
+  }
+ },
+ "B_adalar_cinarcik": {
+  "esikler": {
+   "I1": 4.1764705882352935,
+   "I2": -Infinity,
+   "I3": 12.851851851851851
+  },
+  "M5.0": {
+   "hedefler": [],
+   "sonuc": {
+    "I1": {
+     "tau": 0.02940159114493255,
+     "n": 0,
+     "h": 0,
+     "kazanc": NaN,
+     "p": NaN,
+     "yakalanan": []
+    },
+    "I2": {
+     "tau": 0.0,
+     "n": 0,
+     "h": 0,
+     "kazanc": NaN,
+     "p": NaN,
+     "yakalanan": []
+    },
+    "I3": {
+     "tau": 0.0,
+     "n": 0,
+     "h": 0,
+     "kazanc": NaN,
+     "p": NaN,
+     "yakalanan": []
+    },
+    "birlesik": {
+     "tau": 0.02940159114493255,
+     "n": 0,
+     "h": 0,
+     "kazanc": NaN,
+     "p": NaN,
+     "yakalanan": []
+    }
+   }
+  },
+  "M5.0_egitim": {
+   "I1": {
+    "tau": 0.04791894852135816,
+    "n": 0,
+    "h": 0,
+    "kazanc": NaN,
+    "p": NaN,
+    "yakalanan": []
+   },
+   "I2": {
+    "tau": 0.0,
+    "n": 0,
+    "h": 0,
+    "kazanc": NaN,
+    "p": NaN,
+    "yakalanan": []
+   },
+   "I3": {
+    "tau": 0.04600219058050383,
+    "n": 0,
+    "h": 0,
+    "kazanc": NaN,
+    "p": NaN,
+    "yakalanan": []
+   },
+   "birlesik": {
+    "tau": 0.09392113910186199,
+    "n": 0,
+    "h": 0,
+    "kazanc": NaN,
+    "p": NaN,
+    "yakalanan": []
+   }
+  },
+  "M4.0": {
+   "hedefler": [
+    {
+     "time": "2019-10-10 16:52:03.369000+00:00",
+     "mag": "4.0",
+     "latitude": "40.7198",
+     "longitude": "29.253"
+    },
+    {
+     "time": "2023-12-17 20:53:52.935000+00:00",
+     "mag": "4.1",
+     "latitude": "40.7354",
+     "longitude": "29.0638"
+    }
+   ],
+   "sonuc": {
+    "I1": {
+     "tau": 0.02940159114493255,
+     "n": 2,
+     "h": 1,
+     "kazanc": 17.005882352941175,
+     "p": 0.05793872872801132,
+     "yakalanan": [
+      true,
+      false
+     ]
+    },
+    "I2": {
+     "tau": 0.0,
+     "n": 2,
+     "h": 0,
+     "kazanc": NaN,
+     "p": 1.0,
+     "yakalanan": [
+      false,
+      false
+     ]
+    },
+    "I3": {
+     "tau": 0.0,
+     "n": 2,
+     "h": 0,
+     "kazanc": NaN,
+     "p": 1.0,
+     "yakalanan": [
+      false,
+      false
+     ]
+    },
+    "birlesik": {
+     "tau": 0.02940159114493255,
+     "n": 2,
+     "h": 1,
+     "kazanc": 17.005882352941175,
+     "p": 0.05793872872801132,
+     "yakalanan": [
+      true,
+      false
+     ]
+    }
+   }
+  },
+  "M4.0_egitim": {
+   "I1": {
+    "tau": 0.04791894852135816,
+    "n": 4,
+    "h": 0,
+    "kazanc": 0.0,
+    "p": 1.0,
+    "yakalanan": [
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "I2": {
+    "tau": 0.0,
+    "n": 4,
+    "h": 0,
+    "kazanc": NaN,
+    "p": 1.0,
+    "yakalanan": [
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "I3": {
+    "tau": 0.04600219058050383,
+    "n": 4,
+    "h": 0,
+    "kazanc": 0.0,
+    "p": 1.0,
+    "yakalanan": [
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "birlesik": {
+    "tau": 0.09392113910186199,
+    "n": 4,
+    "h": 0,
+    "kazanc": 0.0,
+    "p": 1.0,
+    "yakalanan": [
+     false,
+     false,
+     false,
+     false
+    ]
+   }
+  }
+ }
+}

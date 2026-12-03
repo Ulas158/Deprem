@@ -1,0 +1,9 @@
+karşılaştırma,olay,olay başına kazanç,%95 GA,p (tek yönlü)
+duzeltilmis_haritasiz: eşik M≥6.0,79,0.059,"[+0.046, +0.075]",0.0005
+duzeltilmis_haritasiz: eşik M≥7.0,20,0.033,"[-0.040, +0.068]",0.1314
+"duzeltilmis_haritasiz: Marmara alt bölgesi, ana şoklar",4,0.07,"[-0.014, +0.105]",0.046
+"duzeltilmis_haritasiz: Marmara, ETAS × çarpan − ETAS",3,0.09,"[+0.000, +0.145]",0.033
+duzeltilmis_harita: eşik M≥6.0,79,0.002,"[-0.054, +0.074]",0.4348
+duzeltilmis_harita: eşik M≥7.0,20,0.082,"[+0.025, +0.111]",0.0045
+"duzeltilmis_harita: Marmara alt bölgesi, ana şoklar",4,0.118,"[+0.066, +0.204]",0.009
+"duzeltilmis_harita: Marmara, ETAS × çarpan − ETAS",3,0.169,"[+0.000, +0.407]",0.033

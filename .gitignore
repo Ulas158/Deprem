@@ -8,3 +8,6 @@ __pycache__/
 /runs/
 web/data/layers/index.json
 /logs/
+
+# Tekrarlayan deprem çift listeleri (büyük, betikle yeniden üretilir)
+reports/izleme/ciftler_*.csv
