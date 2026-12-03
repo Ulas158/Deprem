@@ -112,3 +112,40 @@ yalnız uygulamada yapılan seçimleri ve sayıları açıkça kaydeder.*
 5. **Sonradan eklenen denetimler (karar vermez).** `scripts/ince_parca_ek.py`: R0'a parça modelleriyle aynı
    düzgün taban eklenmiş sürüm (R0_taban), 2 ve 10 km Gauss genişliği, fay boyunca düzgün Poisson ve
    düzgün arka planlı ETAS. Amaç: K2'deki kazancın R0'ın zayıf arka planından mı geldiğini görmek.
+
+---
+
+# Ek deneme 2 (ön kayıt dışı istek, ayrı kurallar): "tutturana kadar ayar ara"
+
+*Yazılış: 3 Aralık 2026, aramanın hiçbir sonucu görülmeden önce. Yukarıdaki K1-K6 kararlarını değiştirmez.*
+
+**İstek (Ulas):** En eski depremden başlayıp sırayla ilerle; bir depremi tutturamazsan geri dönüp o ana kadarki bütün
+depremleri tutturan başka bir parametre bileşimi ara; parçaları 1 km'nin altına indir; bütün parametreleri dene.
+
+**Tutturma tanımı.** Model her 3 aylık pencerede her fay noktası (0,5 km atom) için beklenen M≥4 yoğunluğu verir.
+Yoğunluk eşiğin üstündeyse o nokta o 3 ay "alarm"dadır. Eşik, eğitim döneminde fay boyu × zamanın **%5'i**
+alarmda olacak biçimde seçilir ve sınamada değiştirilmez. Bir deprem, en yakın atomu o pencerede alarmdaysa
+"tutturuldu" sayılır. Şansla beklenen tutturma oranı alarm oranıdır (~%5).
+
+**Arama uzayı (sabit, 87.480 bileşim).** Arka plan: 0,5 / 1 / 2 / 5 / 10 / 20 km parça veya 2 / 5 / 10 km
+düzleştirme (9); ETAS biçimi α×c×p×d0 (72, ilk turdaki ızgara); tetiklenme/arka plan oranı ρ ∈ {0,1; 0,3; 1; 3; 10}
+(göreli; eşik sıralamaya dayandığı için toplam ölçek önemsiz) (5); sessizleşme (H3), b-değeri (H4), biriken yük (H5)
+katsayıları her biri {−1, 0, +1} (27). 9 × 72 × 5 × 27 = 87.480.
+
+**Yöntem (adım adım geri dönüşlü arama).** Eğitim: 2003-2019. Depremler sırayla gelir; o ana kadarki depremlerin
+en çoğunu tutturan bileşim kullanılır; sıradaki deprem ıskalanırsa geri dönülüp o ana kadarki bütün depremleri
+en çok tutturan bileşime geçilir (eşitlikte önce gelen). Her bileşimin tahmini yalnız pencere başından önceki
+veriyi kullanır. Ayrıca adım adım "o an seçili bileşimle sıradaki depremi tuttu mu?" kaydı tutulur (bu, aramanın
+kendi ileriye dönük başarısıdır).
+
+**Kilitli sınama: 2020-2025.** Bu yıllar aramaya hiç girmez. 2019 sonundaki en iyi bileşim (ve en iyi 10)
+eşikleriyle birlikte dondurulur, yalnız 2020-2025'te bir kez puanlanır.
+
+**Ezber denetimi.** Aynı arama 10 sahte katalogda tekrarlanır: her sahte katalogda M≥Mc depremlerin yerleri ve
+büyüklükleri korunur, zamanları 1998-2025 içinde rastgele dağıtılır (zaman bilgisi yok edilir). Sahte kataloglarda
+eğitimde bulunan "en iyi" tutturma oranı, gerçek katalogdakiyle karşılaştırılır.
+
+**Karar.** Aramayla bulunan bileşim ancak (a) 2020-2025'te tutturma oranı alarm oranından anlamlı yüksekse
+(binom, p < 0,01) **ve** (b) aynı alarm oranında, zamanı hiç kullanmayan sabit harita (ilk turun 5 km parça
+modeli, yalnız arka plan) en az kadar iyiyse "zaman bilgisi taşıyor" denir. (b) sağlanmazsa başarı yalnız
+"nerede" bilgisidir. Eğitimdeki tutturma oranı başarı sayılmaz (87.480 deneme yapıldı).
