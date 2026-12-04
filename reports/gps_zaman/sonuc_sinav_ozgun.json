@@ -1,0 +1,85 @@
+{
+  "donem": "sinav_ozgun",
+  "n_hedef": 48,
+  "S1": {
+    "n": 2,
+    "k": 0,
+    "kazanc": 0.0,
+    "p_kaydirma": 1.0,
+    "p_binom": 1.0,
+    "ort_u": 0.5690269323131166
+  },
+  "S1_30g_max": {
+    "n": 2,
+    "k": 0,
+    "kazanc": 0.0,
+    "p_kaydirma": 1.0,
+    "p_binom": 1.0,
+    "ort_u": 0.46446094264697557
+  },
+  "S1_M45": {
+    "n": 0,
+    "k": 0,
+    "kazanc": NaN,
+    "p_kaydirma": NaN,
+    "p_binom": NaN,
+    "ort_u": NaN
+  },
+  "S2": {
+    "n": 0,
+    "k": 0,
+    "kazanc": NaN,
+    "p_kaydirma": NaN,
+    "p_binom": NaN,
+    "ort_u": NaN
+  },
+  "S2_parca_istasyon": {
+    "SAR": {
+      "kuzey": 5,
+      "guney": 3,
+      "gecerli_gun": 0
+    },
+    "GAN": {
+      "kuzey": 3,
+      "guney": 1,
+      "gecerli_gun": 0
+    },
+    "TEK": {
+      "kuzey": 2,
+      "guney": 6,
+      "gecerli_gun": 0
+    },
+    "BYK": {
+      "kuzey": 4,
+      "guney": 5,
+      "gecerli_gun": 0
+    },
+    "OYK": {
+      "kuzey": 7,
+      "guney": 5,
+      "gecerli_gun": 0
+    },
+    "ADA": {
+      "kuzey": 16,
+      "guney": 7,
+      "gecerli_gun": 0
+    },
+    "CGN": {
+      "kuzey": 13,
+      "guney": 7,
+      "gecerli_gun": 0
+    },
+    "IZM": {
+      "kuzey": 14,
+      "guney": 7,
+      "gecerli_gun": 0
+    },
+    "IZD": {
+      "kuzey": 5,
+      "guney": 0,
+      "gecerli_gun": 0
+    }
+  },
+  "S1_ASS": 0.5690269323131166,
+  "S2_ASS": NaN
+}
