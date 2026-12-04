@@ -90,3 +90,17 @@ u_i = P(G(gün) < G(t_i)), eşitlikte yarım. Şans hipotezinde u_i ≈ tekdüze
 - Sınama döneminde geçerli GPS'i olan hedef deprem sayısı 10'dan azsa sonuç "yetersiz veri" olur.
 - Güç notu: n ≈ 30 deprem için %10 taban oranında anlamlılık yaklaşık k ≥ 7, yani kazanç ≳ 2,3
   gerektirir. Daha küçük gerçek etkiler bu veriyle görülemez.
+
+## Sapma 1 (4 Aralık 2026, kod yazılırken; hiçbir sonuç hesaplanmadan önce)
+
+1. **Kaydırma testinde oran.** Deprem günleri kaydırılınca bazı depremlerin GPS'i geçersiz güne
+   düşer, yani n değişir. Bu yüzden kaydırma testinde k yerine **k / n** (en yüksek %10'a düşen
+   depremlerin oranı) karşılaştırılır. Gözlenen değer için ikisi aynı şeydir.
+2. **Duyarlılık kontrolü değişti.** NGL `steps.txt` deprem adımlarını çok geniş bir uzaklıkta
+   işaretliyor (ör. 2023 Kahramanmaraş için İstanbul istasyonları). Ön işlemenin 3. maddesi
+   gereği bu istasyonlar depremden sonraki 90 gün geçersiz olduğundan "M≥5,5 sonrası 1-60 gün"
+   kontrolü ölçülemez. Yerine **yapay sinyal enjeksiyonu** kullanılır: sınama dönemi dışındaki
+   (2009-2016) rastgele 200 gün ve konumda, 75 km içindeki istasyonların ham konumlarına 30 gün
+   boyunca doğrusal artan, toplam A mm'lik yatay kayma eklenir (A = 2, 4, 8 mm) ve tüm boru hattı
+   yeniden çalıştırılır. Ölçü: sinyalin bittiği gün G1'in o konumun en yüksek %10'una düşme
+   oranı. Bu, yöntemin hangi büyüklükteki yavaş kaymayı görebileceğini söyler.
