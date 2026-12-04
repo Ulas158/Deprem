@@ -104,3 +104,25 @@ u_i = P(G(gün) < G(t_i)), eşitlikte yarım. Şans hipotezinde u_i ≈ tekdüze
    boyunca doğrusal artan, toplam A mm'lik yatay kayma eklenir (A = 2, 4, 8 mm) ve tüm boru hattı
    yeniden çalıştırılır. Ölçü: sinyalin bittiği gün G1'in o konumun en yüksek %10'una düşme
    oranı. Bu, yöntemin hangi büyüklükteki yavaş kaymayı görebileceğini söyler.
+
+## Sapma 2 (4 Aralık 2026; yalnız veri kapsamı görüldükten sonra, hiçbir GPS-deprem ilişkisi hesaplanmadan önce)
+
+Sinyal hesaplandıktan sonra **yalnız kapsam** (yıl başına geçerli istasyon-yıl sayısı) incelendi:
+
+| yıl | 2009 | 2010 | 2011 | 2012 | 2013 | 2014 | 2015 | 2016 | 2017-2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ham gözlem (istasyon-yıl) | 21 | 22 | 22 | 26 | 24 | 23 | 22 | 3 | 1-9 | 13 | 12 | 5 | 19 | 3 |
+| geçerli S1 (istasyon-yıl) | 0 | 0 | 13 | 22 | 20 | 16 | 21 | 0 | 0 | 1 | 2 | 4 | 1 | 4 |
+
+NGL'deki TUSAGA-Aktif kopyası 2009-2015 arasında yoğun, 2016-2021 arasında neredeyse boştur
+(yalnız ISTA, TUBI gibi 1-2 istasyon; ortak mod süzgeci için gereken 4 istasyon yok). 2025'teki yeni
+istasyonların geçmişi z-puanı için yetersizdir. Yani ön kayıttaki **2017-2026 sınaması fiilen
+yapılamaz**; yine de ön kayıttaki gibi bir kez çalıştırılır ve "yetersiz veri" kuralıyla raporlanır.
+
+Ek olarak, GPS-deprem ilişkisine hiç bakılmadığı için, veri olan dönem yeniden bölünür:
+
+- **Ayar dönemi (yeni):** 2009-01-01 – 2011-12-31 (boru hattı kontrolü; parametreler değişmez).
+- **Kilitli sınama (yeni, birincil):** 2012-01-01 – 2016-12-31. Bir kez hesaplanır. Karar kuralı aynı.
+- Yapay sinyal enjeksiyonu depremleri kullanmadığı için 2009-2016'nın tamamında yapılır.
+
+Tüm tanımlar (ön işleme, S1, S2, eşikler, α = 0,025) değişmez.
