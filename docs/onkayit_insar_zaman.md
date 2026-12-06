@@ -62,3 +62,10 @@ ayrıca ölçülür.
   doğrusal artan, merkezde A mm (A = 5, 10, 20), 10 km genişlikli (Gauss σ) bakış yönü hareketi
   eklenir; sinyalin bittiği günün ertesi G'nin o yerin ayar dönemindeki en yüksek %10'una düşme
   oranı.
+
+## Sapma 1 (6 Aralık 2026; veri indirilirken, hiçbir sonuç hesaplanmadan önce)
+
+- **Açıklama:** İşleme 4. maddedeki "blokların %30'u" oranının paydası, çerçevenin denizi de
+  içermesi nedeniyle, "girişim görüntülerinin en az %20'sinde değeri olan bloklar"dır.
+- **Veri erişimi:** 2017-2023 görüntüleri yalnız CEDA arşivinde (dap.ceda.ac.uk). 6 Aralık 2026'da
+  arşiv dosya isteklerine sunucu hatası (500) döndürüyor; indirme arşiv düzelince yapılacak.
