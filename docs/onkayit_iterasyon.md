@@ -36,3 +36,10 @@ Kilitli bölgelerin hiçbir sonucu iterasyon bitmeden hesaplanmaz.
 - Doğrulamada McNemar p < 0,05 sağlanırsa iterasyon durur ve model dondurulur; 8 iterasyonda sağlanmazsa
   doğrulamada en iyi olan dondurulur ve yine kilitli sınava girer (tıkanma raporu).
 - Her iterasyonun doğrulama sonucu, kaç deneme yapıldığı ile birlikte raporlanır.
+
+## Sapmalar
+1. (6 Aralık 2026, ilk iterasyon sayıları görüldükten sonra, kilitli sınavdan önce) Eğitim döneminde seçilen eşik,
+   doğrulama döneminde sabit haritada %8, modellerde %4-%13 alarm payı verdi; bu iki modeli eşit olmayan koşulda
+   karşılaştırıyor. Düzeltme: eşik, değerlendirilen dönemin (doğrulama ya da sınav bölgesi) kendi skor dağılımından,
+   her iki model için ayrı ayrı %5 alarm payı verecek biçimde seçilir. Bu yalnız skorları kullanır, depremleri değil.
+   İterasyonlar bu düzeltmeyle baştan yeniden puanlandı; iterasyon listesi değiştirilmedi.
