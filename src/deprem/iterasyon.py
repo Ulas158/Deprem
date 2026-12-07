@@ -27,7 +27,8 @@ SCALES = (7, 30, 90, 365)
 
 def build_panel(region: Region, start="2003-01-01", end="2026-01-01", mc: float | None = None,
                 freq: str | None = None, scales=SCALES, fault_path: Path = TDFH,
-                catalog_path: Path | None = None, atoms: pd.DataFrame | None = None) -> tuple[pd.DataFrame, dict]:
+                catalog_path: Path | None = None, atoms: pd.DataFrame | None = None,
+                tgt_mag: float = 4.0) -> tuple[pd.DataFrame, dict]:
     pad = Region("p", region.min_lat - 0.4, region.max_lat + 0.4, region.min_lon - 0.5, region.max_lon + 0.5)
     if atoms is None:
         gem = load_faults(ROOT / "data/raw/gem/gem_active_faults_harmonized.geojson", pad)
@@ -35,11 +36,16 @@ def build_panel(region: Region, start="2003-01-01", end="2026-01-01", mc: float 
     ev = ip.load_catalog(catalog_path or ROOT / "data/processed/turkey_catalog.csv.gz", region=region)
     if mc is None:
         mc, _ = _mc(ev)
+    if mc == "goreli":
+        from .stats.gr import mc_maxc
+        vals = [mc_maxc(ev.m[ev.ic & (ev.time.dt.year == y)].to_numpy()) for y in range(2005, 2010)]
+        mc = float(np.nanmax(vals))
+        tgt_mag = round(mc + 0.9, 2)
     win = ip.windows(start, end, 1, freq=freq)
     # ana şok ayıklama (bütün olaylar üzerinde, büyüklük = m)
     tmp = ev.rename(columns={"m": "mag"})
     ev["ana"] = decluster_gardner_knopoff(tmp).to_numpy()
-    D = ip.build(atoms, ev, win, mc, 4.0)
+    D = ip.build(atoms, ev, win, mc, tgt_mag)
     _, comp = D.G, D.comp
     pieces = ip.make_pieces(atoms, comp, PIECE_KM)
     npc = pieces.max() + 1
@@ -50,7 +56,7 @@ def build_panel(region: Region, start="2003-01-01", end="2026-01-01", mc: float 
 
     # hedefler: kutu içi M≥4 (tüm ve ana şok), en yakın kutu-içi atom ≤ 10 km
     tree_in = cKDTree(atoms.loc[D.ins, ["x", "y"]].to_numpy())
-    tg = ev[ev.ic & (ev.m >= 4.0)]
+    tg = ev[ev.ic & (ev.m >= tgt_mag)]
     d, j = tree_in.query(tg[["x", "y"]].to_numpy())
     tg = tg[d <= ip.TARGET_DIST_KM].copy()
     tg["parca"] = pieces[D.ins[j[d <= ip.TARGET_DIST_KM]]]
@@ -101,7 +107,7 @@ def build_panel(region: Region, start="2003-01-01", end="2026-01-01", mc: float 
             cum_all[q] = hi
             for s in scales:
                 rec[s][q] = hi - np.searchsorted(tt, t0s - s)
-            big = tt[mm >= 4.0]
+            big = tt[mm >= tgt_mag]
             if big.size:
                 kb = np.searchsorted(big, t0s) - 1
                 ok = kb >= 0
@@ -145,7 +151,7 @@ def build_panel(region: Region, start="2003-01-01", end="2026-01-01", mc: float 
     panel["lat"] = (pc_xy[:, 1] / ip.KM_LAT + ip.LAT0)[panel.parca.to_numpy()]
     panel["lon"] = (pc_xy[:, 0] / ip.KM_LON + ip.LON0)[panel.parca.to_numpy()]
     panel = panel[ins_p[panel.parca.to_numpy()]].reset_index(drop=True)
-    meta = {"mc": mc, "parca": int(ins_p.sum()), "ana_sok": int(a.shape[0]), "tum_M4": int(tg.shape[0]),
+    meta = {"mc": mc, "hedef_M": tgt_mag, "parca": int(ins_p.sum()), "ana_sok": int(a.shape[0]), "tum_M4": int(tg.shape[0]),
             "atom": int(len(D.ins))}
     return panel, meta
 

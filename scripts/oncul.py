@@ -118,7 +118,7 @@ if __name__ == "__main__":
         panel(sys.argv[2:])
     elif cmd == "iterasyon":
         iterate()
-    elif cmd in ("dis_panel", "dis_sinav", "iterasyon8", "sinav8", "panel8", "sinav10"):
+    elif cmd in ("dis_panel", "dis_sinav", "iterasyon8", "sinav8", "panel8", "sinav10", "sinav11", "panel11"):
         pass
     elif cmd == "tekrar":
         exam(sys.argv[2], tekrar=True)
@@ -290,3 +290,49 @@ def exam10():
 
 if __name__ == "__main__" and sys.argv[1] in ("sinav10", "panel8"):
     exam10() if sys.argv[1] == "sinav10" else dis_panel8(sys.argv[2:])
+
+
+# ---------------------------------------------------------------- tur 11: göreli büyüklük
+YEREL.update({"japonya": (38.0, 137.5), "sili": (-31.0, -71.0), "meksika": (23.5, -102.0), "tayvan": (23.5, 121.0)})
+DIS.update({"japonya": Region("Japonya", 30.0, 46.0, 129.0, 146.0), "sili": Region("Şili", -45.0, -17.0, -76.0, -66.0),
+            "meksika": Region("Meksika", 14.0, 33.0, -118.0, -86.0), "tayvan": Region("Tayvan", 21.5, 25.5, 119.5, 122.5)})
+SINAV11 = ["japonya", "sili", "meksika", "tayvan"]
+
+
+def panel11(names):
+    for n in names:
+        ip_ = __import__("deprem.ince_parca", fromlist=["x"])
+        ip_.LAT0, ip_.LON0 = YEREL[n]
+        ip_.KM_LON = 111.19 * np.cos(np.radians(ip_.LAT0))
+        for tur, mc in (("goreli", "goreli"), ("mutlak", 3.1)):
+            q, meta = it.build_panel(DIS[n], mc=mc, freq="7D", scales=(1, 3, 7, 30, 365), fault_path=GEM,
+                                     catalog_path=Path(f"data/processed/{n}_catalog.csv.gz"))
+            q.to_pickle(OUT / f"panel_{n}_{tur}.pkl")
+            print(n, tur, meta, q.shape, flush=True)
+
+
+def exam11():
+    from scipy.stats import binom
+    kw = dict(max_depth=2, learning_rate=0.03, max_iter=150, min_samples_leaf=2000, l2_regularization=1.0)
+    p_tr = load(TR_ALL)
+    cols = base_short(p_tr)
+    f = hgb(cols, **kw)(p_tr); del p_tr
+    res = {}
+    for tur in ("goreli", "mutlak"):
+        b = c = 0
+        for n in SINAV11:
+            q = load([f"{n}_{tur}"], y0=2010)
+            y = q.y_ana.to_numpy()
+            sm, ss = _rank(f(q)), _rank(static_score(q), 1)
+            am, as_ = sm >= np.quantile(sm, 1 - ALARM), ss >= np.quantile(ss, 1 - ALARM)
+            r = {"olay": int(y.sum()), "model": int((y * am).sum()), "sabit": int((y * as_).sum()),
+                 "yalniz_model": int((y * (am & ~as_)).sum()), "yalniz_sabit": int((y * (~am & as_)).sum())}
+            b += r["yalniz_model"]; c += r["yalniz_sabit"]
+            res[f"{n}_{tur}"] = r; print(tur, n, r, flush=True)
+        res[f"birlesik_{tur}"] = {"yalniz_model": b, "yalniz_sabit": c, "p": float(binom.sf(b - 1, b + c, 0.5)) if b + c else 1.0}
+        print(tur, res[f"birlesik_{tur}"])
+    json.dump(res, open(OUT / "sinav11.json", "w"), indent=1)
+
+
+if __name__ == "__main__" and sys.argv[1] in ("sinav11", "panel11"):
+    exam11() if sys.argv[1] == "sinav11" else panel11(sys.argv[2:])
