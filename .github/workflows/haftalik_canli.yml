@@ -40,10 +40,10 @@ jobs:
           fi
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
       - name: Kurulum
         run: |
-          pip install numpy pandas scipy requests scikit-learn
+          pip install numpy pandas scipy requests "scikit-learn==1.9.1"
           pip install --no-deps -e .
       - name: Çalıştır
         run: |
