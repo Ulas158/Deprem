@@ -177,8 +177,8 @@ def load_catalog(path: Path, region: Region = MARMARA) -> pd.DataFrame:
     return ev[["time", "t", "latitude", "longitude", "depth_km", "m", "x", "y", "ic", "source"]]
 
 
-def windows(start="2003-01-01", end="2026-01-01", months: int = 3) -> pd.DataFrame:
-    s = pd.date_range(start, end, freq=f"{months}MS", tz="UTC")
+def windows(start="2003-01-01", end="2026-01-01", months: int = 3, freq: str | None = None) -> pd.DataFrame:
+    s = pd.date_range(start, end, freq=freq or f"{months}MS", tz="UTC")
     w = pd.DataFrame({"bas": s[:-1], "son": s[1:]})
     t0 = pd.Timestamp("2000-01-01", tz="UTC")
     w["t0"] = (w.bas - t0).dt.total_seconds() / DAY

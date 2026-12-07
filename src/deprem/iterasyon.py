@@ -25,14 +25,15 @@ NB_KM = 20.0
 SCALES = (7, 30, 90, 365)
 
 
-def build_panel(region: Region, start="2003-01-01", end="2026-01-01", mc: float | None = None) -> tuple[pd.DataFrame, dict]:
+def build_panel(region: Region, start="2003-01-01", end="2026-01-01", mc: float | None = None,
+                freq: str | None = None, scales=SCALES) -> tuple[pd.DataFrame, dict]:
     pad = Region("p", region.min_lat - 0.4, region.max_lat + 0.4, region.min_lon - 0.5, region.max_lon + 0.5)
     gem = load_faults(ROOT / "data/raw/gem/gem_active_faults_harmonized.geojson", pad)
     atoms = ip.load_atoms(TDFH, gem, region=region)
     ev = ip.load_catalog(ROOT / "data/processed/turkey_catalog.csv.gz", region=region)
     if mc is None:
         mc, _ = _mc(ev)
-    win = ip.windows(start, end, 1)
+    win = ip.windows(start, end, 1, freq=freq)
     # ana şok ayıklama (bütün olaylar üzerinde, büyüklük = m)
     tmp = ev.rename(columns={"m": "mag"})
     ev["ana"] = decluster_gardner_knopoff(tmp).to_numpy()
@@ -83,7 +84,7 @@ def build_panel(region: Region, start="2003-01-01", end="2026-01-01", mc: float 
     # büyük olaylar (M≥4) komşuluk: son M≥4 zamanı, son 30 günün en büyüğü
     for name, idxs in (("kendi", own_idx), ("komsu", nb_idx)):
         cum_all = np.zeros((npc, nW))
-        rec = {s: np.zeros((npc, nW)) for s in SCALES}
+        rec = {s: np.zeros((npc, nW)) for s in scales}
         last4 = np.full((npc, nW), 3650.0)
         maxm30 = np.zeros((npc, nW))
         for q in range(npc):
@@ -96,7 +97,7 @@ def build_panel(region: Region, start="2003-01-01", end="2026-01-01", mc: float 
             mm = mj[ii][o]
             hi = np.searchsorted(tt, t0s)
             cum_all[q] = hi
-            for s in SCALES:
+            for s in scales:
                 rec[s][q] = hi - np.searchsorted(tt, t0s - s)
             big = tt[mm >= 4.0]
             if big.size:
@@ -109,7 +110,7 @@ def build_panel(region: Region, start="2003-01-01", end="2026-01-01", mc: float 
         span = np.maximum(t0s - first_t, 365.0)[None, :]
         longrate = cum_all / span  # olay/gün
         feats[f"{name}_uzun"] = np.log((cum_all + 0.5) / span * 365.25)
-        for s in SCALES:
+        for s in scales:
             feats[f"{name}_son{s}"] = np.log1p(rec[s])
             feats[f"{name}_oran{s}"] = np.log((rec[s] + 0.5) / (longrate * s + 0.5))
         feats[f"{name}_sonM4_gun"] = np.log1p(last4)
@@ -156,7 +157,7 @@ def _mc(ev):
 FEATURES_STATIC = ["kendi_uzun", "komsu_uzun", "uzunluk"]
 
 
-def threshold(score_train: np.ndarray, frac: float = ALARM) -> float:
+def threshold(score_train: np.ndarray, frac: float = ALARM) -> float:  # noqa
     return float(np.quantile(score_train, 1 - frac))
 
 
