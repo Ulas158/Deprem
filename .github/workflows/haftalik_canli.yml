@@ -1,0 +1,58 @@
+# Haftalık öncü modeli canlı kaydı (ön kayıt: docs/onkayit/2026-12-07_haftalik_canli.md).
+# Her hafta, sıradaki 7 günlük pencere başlamadan önce tahmini "haftalik-canli-kayit" dalına commit'ler.
+name: Haftalık canlı tahmin
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"   # Pazartesi (pencereler Çarşamba başlar)
+    - cron: "47 15 * * 2"  # Salı, yedek
+  workflow_dispatch:
+    inputs:
+      adim:
+        description: "tahmin veya degerlendir"
+        default: "tahmin"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: haftalik-canli
+  cancel-in-progress: false
+
+jobs:
+  calis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Kayıt dalına geç (yoksa main'den oluştur)
+        run: |
+          git config user.name "haftalik-canli-tahmin"
+          git config user.email "actions@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin haftalik-canli-kayit; then
+            git fetch origin haftalik-canli-kayit
+            git checkout haftalik-canli-kayit
+            git merge --no-edit -X ours origin/main
+          else
+            git checkout -b haftalik-canli-kayit
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Kurulum
+        run: |
+          pip install numpy pandas scipy requests scikit-learn
+          pip install --no-deps -e .
+      - name: Çalıştır
+        run: |
+          ADIM="${{ github.event.inputs.adim }}"
+          python scripts/haftalik_canli.py ${ADIM:-tahmin}
+          python scripts/haftalik_canli.py degerlendir || true
+      - name: Kaydet
+        run: |
+          git add forecasts/haftalik
+          if git diff --cached --quiet; then echo "değişiklik yok"; exit 0; fi
+          git commit -m "Haftalık canlı kayıt: $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4; do git push origin haftalik-canli-kayit && break; sleep $((i*15)); done

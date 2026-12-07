@@ -27,10 +27,11 @@ SCALES = (7, 30, 90, 365)
 
 def build_panel(region: Region, start="2003-01-01", end="2026-01-01", mc: float | None = None,
                 freq: str | None = None, scales=SCALES, fault_path: Path = TDFH,
-                catalog_path: Path | None = None) -> tuple[pd.DataFrame, dict]:
+                catalog_path: Path | None = None, atoms: pd.DataFrame | None = None) -> tuple[pd.DataFrame, dict]:
     pad = Region("p", region.min_lat - 0.4, region.max_lat + 0.4, region.min_lon - 0.5, region.max_lon + 0.5)
-    gem = load_faults(ROOT / "data/raw/gem/gem_active_faults_harmonized.geojson", pad)
-    atoms = ip.load_atoms(fault_path, gem, region=region)
+    if atoms is None:
+        gem = load_faults(ROOT / "data/raw/gem/gem_active_faults_harmonized.geojson", pad)
+        atoms = ip.load_atoms(fault_path, gem, region=region)
     ev = ip.load_catalog(catalog_path or ROOT / "data/processed/turkey_catalog.csv.gz", region=region)
     if mc is None:
         mc, _ = _mc(ev)
