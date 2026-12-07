@@ -43,12 +43,13 @@ jobs:
           python-version: "3.13"
       - name: Kurulum
         run: |
-          pip install numpy pandas scipy requests "scikit-learn==1.9.1"
+          pip install numpy pandas scipy requests "scikit-learn==1.9.1" cutde mako
           pip install --no-deps -e .
       - name: Çalıştır
         run: |
           ADIM="${{ github.event.inputs.adim }}"
           python scripts/haftalik_canli.py ${ADIM:-tahmin}
+          if [ "${ADIM:-tahmin}" = "tahmin" ]; then python scripts/haftalik_canli.py tahmin_mekanik || echo "gölge model hatası (ana kayıt etkilenmedi)"; fi
           python scripts/haftalik_canli.py degerlendir || true
       - name: Kaydet
         run: |

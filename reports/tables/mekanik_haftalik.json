@@ -1,0 +1,32 @@
+{
+ "olay": 195,
+ "yakalanan": {
+  "A_O2": 23,
+  "B_O2_mekanik": 22,
+  "Bk_karistirilmis": 22,
+  "sabit_harita": 15
+ },
+ "B_vs_A": {
+  "yalniz_ilk": 0,
+  "yalniz_ikinci": 1,
+  "p": 1.0
+ },
+ "B_vs_Bkaristirilmis": {
+  "yalniz_ilk": 2,
+  "yalniz_ikinci": 2,
+  "p": 0.6875
+ },
+ "A_vs_sabit": {
+  "yalniz_ilk": 18,
+  "yalniz_ikinci": 10,
+  "p": 0.09246667101979256
+ },
+ "B_vs_sabit": {
+  "yalniz_ilk": 18,
+  "yalniz_ikinci": 11,
+  "p": 0.132465448230505
+ },
+ "LL_B_eksi_A_olay_basina": 0.021192464977502823,
+ "LL_Bk_eksi_A_olay_basina": -0.06133623048663139,
+ "gecti": false
+}
