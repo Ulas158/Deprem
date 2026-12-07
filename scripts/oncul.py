@@ -22,7 +22,7 @@ EXAM_MAIN = ["orta_anadolu"]
 EXAM_2 = ["dogu_anadolu", "dogu"]
 EXAM_3 = ["akdeniz", "karadeniz"]
 ALARM = 0.01
-META = ("parca", "pencere", "yil", "y_ana", "y_tum", "lat", "lon", "bolge")
+META = ("parca", "pencere", "yil", "y_ana", "y_tum", "y_yalniz", "lat", "lon", "bolge")
 
 
 def panel(regs):
@@ -32,13 +32,22 @@ def panel(regs):
         print(r, meta, p.shape, flush=True)
 
 
-def load(regs, y0=2003):
+def load(regs, y0=2003, ornek_oncesi=None, oran=0.15):
+    """ornek_oncesi: bu yıldan önceki (eğitim) satırlarda hedefi sıfır olanların yalnız `oran` kadarı tutulur (bellek)."""
     ps = []
     for i, r in enumerate(regs):
         p = pd.read_pickle(OUT / f"panel_{r}.pkl")
         p["parca"] = p.parca + 100000 * i
         p["bolge"] = r
-        ps.append(p[p.yil >= y0])
+        p = p[p.yil >= y0]
+        if ornek_oncesi is not None:
+            rng = np.random.default_rng(i)
+            keep = (p.yil >= ornek_oncesi) | (p.y_ana > 0) | (rng.random(len(p)) < oran)
+            p = p[keep.to_numpy()]
+        p = p.drop(columns=["y_tum"], errors="ignore") if ornek_oncesi is not None else p
+        fc = p.select_dtypes("float64").columns
+        p[fc] = p[fc].astype(np.float32)
+        ps.append(p)
     p = pd.concat(ps, ignore_index=True)
     for s in (1, 3, 7):
         p[f"hizlanma{s}"] = p[f"komsu_son{s}"] - p["komsu_son30"] * s / 30
@@ -109,7 +118,7 @@ if __name__ == "__main__":
         panel(sys.argv[2:])
     elif cmd == "iterasyon":
         iterate()
-    elif cmd in ("dis_panel", "dis_sinav"):
+    elif cmd in ("dis_panel", "dis_sinav", "iterasyon8", "sinav8", "panel8"):
         pass
     elif cmd == "tekrar":
         exam(sys.argv[2], tekrar=True)
@@ -153,3 +162,95 @@ def dis_sinav(name="O2_kisa_sureli_agac", sinav_list=None):
 
 if __name__ == "__main__" and sys.argv[1] in ("dis_panel", "dis_sinav"):
     dis_panel(sys.argv[2:]) if sys.argv[1] == "dis_panel" else dis_sinav(sinav_list=sys.argv[2:] or None)
+
+
+# ---------------------------------------------------------------- tur 8: yalnız ana şoklar
+YEREL = {"kaliforniya": (37.0, -119.5), "intermountain": (41.5, -111.0), "alaska": (60.5, -147.5)}
+DIS.update({"intermountain": Region("Intermountain", 37.0, 46.0, -114.0, -108.0),
+            "alaska": Region("Alaska güney-orta", 58.0, 63.0, -155.0, -140.0)})
+GELISTIRME = TR_ALL + ["yunanistan", "italya", "kaliforniya"]
+SINAV8 = ["intermountain", "alaska"]
+
+
+def yalniz(q):
+    return q.y_ana.to_numpy() * (q.komsu_sonM4_gun.to_numpy() > np.log1p(365))
+
+
+def models8(p):
+    F = feats(p)
+    longc = ["kendi_uzun", "komsu_uzun", "uzunluk", "bdeger", "yuk", "etas"] + [c for c in F if any(k in c for k in ("son30", "son365", "oran30", "oran365", "sonM4"))]
+    kw = dict(max_depth=2, learning_rate=0.03, max_iter=150, min_samples_leaf=2000, l2_regularization=1.0)
+    base = models(p)
+    return {
+        "Y1_O2_aynen": base["O2_kisa_sureli_agac"],
+        "Y2_O2_yalniz_hedef": hgb(base_short(p), target="y_yalniz", **kw),
+        "Y3_uzun_olcek_agac": hgb(longc, target="y_yalniz", **kw),
+        "Y4_dogrusal_yalniz": glm(F, target="y_yalniz"),
+        "Y5_tum_agac_yalniz": hgb(F, target="y_yalniz", **kw),
+    }
+
+
+def base_short(p):
+    F = feats(p)
+    return ["kendi_uzun", "komsu_uzun", "uzunluk", "etas"] + [c for c in F if any(k in c for k in ("son1", "son3", "son7", "oran1", "oran3", "oran7", "maxM30", "sonM4", "hizlanma"))]
+
+
+def ev8(f, q):
+    """Yalnız hedef için yalnız uygun birimler (son 365 günde 20 km'de M≥4 yok) alarm alabilir; iki model için de."""
+    ok = q.komsu_sonM4_gun.to_numpy() > np.log1p(365)
+    qq = q[ok]
+    sc, ss = _rank(f(qq)), _rank(static_score(qq), 1)
+    a, b = np.quantile(sc, 1 - ALARM), np.quantile(ss, 1 - ALARM)
+    out = {"yalniz": it.evaluate(sc, ss, yalniz(qq), a, b)}
+    sc2, ss2 = _rank(f(q)), _rank(static_score(q), 1)
+    out["ana"] = it.evaluate(sc2, ss2, q.y_ana.to_numpy(), np.quantile(sc2, 1 - ALARM), np.quantile(ss2, 1 - ALARM))
+    return out
+
+
+def load8(regs, y0, ornek_oncesi=None):
+    q = load(regs, y0, ornek_oncesi)
+    q["y_yalniz"] = yalniz(q)
+    q = q.drop(columns=[c for c in q.columns if c.startswith("y_tum")])
+    return q
+
+
+def iterate8():
+    p = load8(GELISTIRME, 2003, ornek_oncesi=2020)
+    tr, va = p[p.yil <= 2019], p[p.yil >= 2020]
+    rows = []
+    for n, fit in models8(p).items():
+        e = ev8(fit(tr), va)["yalniz"]
+        r = {"iterasyon": n, **{k: e[k] for k in ("olay", "tut", "sabit_tut", "yalniz_model", "yalniz_sabit", "p_mcnemar")}}
+        rows.append(r); print(r, flush=True)
+    pd.DataFrame(rows).to_csv(OUT / "iterasyonlar_yalniz.csv", index=False)
+
+
+def exam8(name):
+    p = load8(GELISTIRME, 2003, ornek_oncesi=2100)
+    f = models8(p)[name](p)
+    res, b, c = {}, 0, 0
+    for n in SINAV8:
+        q = load8([n], 2010)
+        res[n] = ev8(f, q)
+        a = res[n]["yalniz"]; b += a["yalniz_model"]; c += a["yalniz_sabit"]
+        print(n, json.dumps(res[n]))
+    from scipy.stats import binom
+    res["birlesik_yalniz"] = {"yalniz_model": b, "yalniz_sabit": c, "p_mcnemar": float(binom.sf(b - 1, b + c, 0.5)) if b + c else 1.0}
+    print(res["birlesik_yalniz"])
+    json.dump(res, open(OUT / f"sinav8_{name}.json", "w"), indent=1)
+
+
+def dis_panel8(names):
+    for n in names:
+        ip_ = __import__("deprem.ince_parca", fromlist=["x"])
+        ip_.LAT0, ip_.LON0 = YEREL[n]
+        ip_.KM_LON = 111.19 * np.cos(np.radians(ip_.LAT0))
+        q, meta = it.build_panel(DIS[n], mc=3.1, freq="7D", scales=(1, 3, 7, 30, 365), fault_path=GEM,
+                                 catalog_path=Path(f"data/processed/{n}_catalog.csv.gz"))
+        q.to_pickle(OUT / f"panel_{n}.pkl")
+        print(n, meta, q.shape, flush=True)
+
+
+if __name__ == "__main__" and sys.argv[1] in ("iterasyon8", "sinav8", "panel8"):
+    {"iterasyon8": lambda: iterate8(), "sinav8": lambda: exam8(sys.argv[2]),
+     "panel8": lambda: dis_panel8(sys.argv[2:])}[sys.argv[1]]()

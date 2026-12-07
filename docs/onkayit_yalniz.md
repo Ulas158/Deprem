@@ -17,3 +17,9 @@ Asıl zor soru: son bir yılda 20 km içinde M≥4 olmamış yerde gelen ana şo
   ve Güney-orta Alaska (58-63 K; 155-140 B), USGS ComCat, 2010-2025, GEM fayları, yerel izdüşüm.**
 - Başarı: iki sınav bölgesi birlikte tek yönlü McNemar p < 0,01 (yalnız ana şoklarda). Ayrıca bütün ana şoklar
   için de sonuç verilir (karar vermez).
+
+## Sapmalar (ilk iterasyon sayıları görüldükten sonra, kilitli sınav verisi indirilmeden/görülmeden önce)
+1. Hedef sütunu (y_yalniz) özellik listesine sızmıştı (Y4 296/296, Y5 de etkilendi). Özellik listesinden çıkarıldı.
+2. Yalnız ana şok tanımı, alarm anında zaten bilinen bir koşula (son 365 günde 20 km'de M≥4 yok) dayanıyor. Model bu
+   koşulu öğrenip alarmı yalnız uygun birimlere verebiliyor, sabit harita veremiyor; bu adil değil. Düzeltme: yalnız
+   hedefte iki model de yalnız uygun birimler arasında %1 alarm verir. Bütün iterasyonlar yeniden puanlandı.
