@@ -14,10 +14,13 @@ from deprem.region import SUBREGIONS, Region
 
 warnings.filterwarnings("ignore")
 OUT = Path("runs/oncul"); OUT.mkdir(parents=True, exist_ok=True)
-REG = dict(SUBREGIONS, orta_anadolu=Region("Orta Anadolu", 37.0, 40.0, 30.5, 35.8))
+REG = dict(SUBREGIONS, orta_anadolu=Region("Orta Anadolu", 37.0, 40.0, 30.5, 35.8),
+           akdeniz=Region("Akdeniz-Güneybatı", 35.5, 37.0, 27.0, 36.0),
+           karadeniz=Region("Karadeniz", 41.2, 42.5, 26.0, 42.0))
 DEV = ["marmara", "kaf_orta", "bati_anadolu"]
 EXAM_MAIN = ["orta_anadolu"]
 EXAM_2 = ["dogu_anadolu", "dogu"]
+EXAM_3 = ["akdeniz", "karadeniz"]
 ALARM = 0.01
 META = ("parca", "pencere", "yil", "y_ana", "y_tum", "lat", "lon", "bolge")
 
@@ -88,15 +91,16 @@ def iterate():
     pd.DataFrame(rows).to_csv(OUT / "iterasyonlar.csv", index=False)
 
 
-def exam(name):
+def exam(name, tekrar=False):
     p = load(DEV)
     f = models(p)[name](p)
     res = {}
-    for r in EXAM_MAIN + EXAM_2:
-        q = load([r], y0=2005 if r in EXAM_MAIN else 2010)
+    regs = EXAM_3 if tekrar else EXAM_MAIN + EXAM_2
+    for r in regs:
+        q = load([r], y0=2010 if r in EXAM_2 else 2005)
         res[r] = ev(f, q)
         print(r, json.dumps(res[r]["y_ana"]), "| tüm M4:", res[r]["y_tum"]["tut"], res[r]["y_tum"]["sabit_tut"], res[r]["y_tum"]["olay"])
-    json.dump(res, open(OUT / f"sinav_{name}.json", "w"), indent=1)
+    json.dump(res, open(OUT / f"sinav_{name}{'_tekrar' if tekrar else ''}.json", "w"), indent=1)
 
 
 if __name__ == "__main__":
@@ -105,5 +109,7 @@ if __name__ == "__main__":
         panel(sys.argv[2:])
     elif cmd == "iterasyon":
         iterate()
+    elif cmd == "tekrar":
+        exam(sys.argv[2], tekrar=True)
     else:
         exam(sys.argv[2])

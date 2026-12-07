@@ -1,0 +1,50 @@
+{
+ "akdeniz": {
+  "y_ana": {
+   "olay": 21,
+   "tut": 2,
+   "sabit_tut": 3,
+   "alarm": 0.010003075685522984,
+   "sabit_alarm": 0.010003075685522984,
+   "yalniz_model": 1,
+   "yalniz_sabit": 2,
+   "p_mcnemar": 0.875,
+   "p_binom": 0.018522348555996725
+  },
+  "y_tum": {
+   "olay": 50,
+   "tut": 16,
+   "sabit_tut": 5,
+   "alarm": 0.010003075685522984,
+   "sabit_alarm": 0.010003075685522984,
+   "yalniz_model": 13,
+   "yalniz_sabit": 2,
+   "p_mcnemar": 0.003692626953125,
+   "p_binom": 3.587808248916864e-20
+  }
+ },
+ "karadeniz": {
+  "y_ana": {
+   "olay": 0,
+   "tut": 0,
+   "sabit_tut": 0,
+   "alarm": 0.010002174385736029,
+   "sabit_alarm": 0.010002174385736029,
+   "yalniz_model": 0,
+   "yalniz_sabit": 0,
+   "p_mcnemar": 1.0,
+   "p_binom": 1.0
+  },
+  "y_tum": {
+   "olay": 0,
+   "tut": 0,
+   "sabit_tut": 0,
+   "alarm": 0.010002174385736029,
+   "sabit_alarm": 0.010002174385736029,
+   "yalniz_model": 0,
+   "yalniz_sabit": 0,
+   "p_mcnemar": 1.0,
+   "p_binom": 1.0
+  }
+ }
+}
