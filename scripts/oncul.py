@@ -118,7 +118,7 @@ if __name__ == "__main__":
         panel(sys.argv[2:])
     elif cmd == "iterasyon":
         iterate()
-    elif cmd in ("dis_panel", "dis_sinav", "iterasyon8", "sinav8", "panel8", "sinav10", "sinav11", "panel11"):
+    elif cmd in ("dis_panel", "dis_sinav", "iterasyon8", "sinav8", "panel8", "sinav10", "sinav11", "panel11", "sinav12"):
         pass
     elif cmd == "tekrar":
         exam(sys.argv[2], tekrar=True)
@@ -336,3 +336,29 @@ def exam11():
 
 if __name__ == "__main__" and sys.argv[1] in ("sinav11", "panel11"):
     exam11() if sys.argv[1] == "sinav11" else panel11(sys.argv[2:])
+
+
+# ---------------------------------------------------------------- tur 12: yoğun ağlar
+YEREL.update({"kb_pasifik": (45.5, -120.5), "porto_riko": (18.25, -66.0)})
+DIS.update({"kb_pasifik": Region("Kuzeybatı Pasifik", 42.0, 49.0, -125.0, -116.0),
+            "porto_riko": Region("Porto Riko", 17.0, 19.5, -68.0, -64.0)})
+
+
+def exam12():
+    from scipy.stats import binom
+    kw = dict(max_depth=2, learning_rate=0.03, max_iter=150, min_samples_leaf=2000, l2_regularization=1.0)
+    p_tr = load(TR_ALL); cols = base_short(p_tr); f = hgb(cols, **kw)(p_tr); del p_tr
+    res, b, c = {}, 0, 0
+    for n in ("kb_pasifik", "porto_riko"):
+        q = load([n], y0=2010); y = q.y_ana.to_numpy()
+        sm, ss = _rank(f(q)), _rank(static_score(q), 1)
+        am, as_ = sm >= np.quantile(sm, 1 - ALARM), ss >= np.quantile(ss, 1 - ALARM)
+        r = {"olay": int(y.sum()), "model": int((y * am).sum()), "sabit": int((y * as_).sum()),
+             "yalniz_model": int((y * (am & ~as_)).sum()), "yalniz_sabit": int((y * (~am & as_)).sum())}
+        b += r["yalniz_model"]; c += r["yalniz_sabit"]; res[n] = r; print(n, r, flush=True)
+    res["birlesik"] = {"yalniz_model": b, "yalniz_sabit": c, "p": float(binom.sf(b - 1, b + c, 0.5)) if b + c else 1.0}
+    print(res["birlesik"]); json.dump(res, open(OUT / "sinav12.json", "w"), indent=1)
+
+
+if __name__ == "__main__" and sys.argv[1] in ("sinav12",):
+    exam12()
