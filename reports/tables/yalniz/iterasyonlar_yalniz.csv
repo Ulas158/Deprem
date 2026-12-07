@@ -1,0 +1,6 @@
+iterasyon,olay,tut,sabit_tut,yalniz_model,yalniz_sabit,p_mcnemar
+Y1_O2_aynen,296,41,17,29,5,1.9279075786471367e-05
+Y2_O2_yalniz_hedef,296,37,17,29,9,0.0008290262630907819
+Y3_uzun_olcek_agac,296,40,17,32,9,0.0002154285211872775
+Y4_dogrusal_yalniz,296,1,17,1,17,0.9999961853027344
+Y5_tum_agac_yalniz,296,36,17,28,9,0.0012816039961762726
