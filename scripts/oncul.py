@@ -118,7 +118,7 @@ if __name__ == "__main__":
         panel(sys.argv[2:])
     elif cmd == "iterasyon":
         iterate()
-    elif cmd in ("dis_panel", "dis_sinav", "iterasyon8", "sinav8", "panel8"):
+    elif cmd in ("dis_panel", "dis_sinav", "iterasyon8", "sinav8", "panel8", "sinav10", "sinav11", "panel11", "sinav12"):
         pass
     elif cmd == "tekrar":
         exam(sys.argv[2], tekrar=True)
@@ -251,6 +251,114 @@ def dis_panel8(names):
         print(n, meta, q.shape, flush=True)
 
 
-if __name__ == "__main__" and sys.argv[1] in ("iterasyon8", "sinav8", "panel8"):
+if __name__ == "__main__" and sys.argv[1] in ("iterasyon8", "sinav8"):
     {"iterasyon8": lambda: iterate8(), "sinav8": lambda: exam8(sys.argv[2]),
      "panel8": lambda: dis_panel8(sys.argv[2:])}[sys.argv[1]]()
+
+
+# ---------------------------------------------------------------- tur 10: havuzlanmış eğitim
+YEREL.update({"iran": (32.0, 53.5), "kafkasya": (43.0, 45.0), "balkanlar": (44.0, 23.5)})
+DIS.update({"iran": Region("İran", 25.0, 39.5, 44.0, 63.0), "kafkasya": Region("Kafkasya", 41.5, 44.5, 40.0, 50.0),
+            "balkanlar": Region("Balkanlar", 41.8, 46.5, 19.0, 28.0)})
+SINAV10 = ["iran", "kafkasya", "balkanlar"]
+HAVUZ = TR_ALL + ["yunanistan", "italya", "kaliforniya"]
+
+
+def exam10():
+    from scipy.stats import binom
+    kw = dict(max_depth=2, learning_rate=0.03, max_iter=150, min_samples_leaf=2000, l2_regularization=1.0)
+    p_tr = load(TR_ALL)
+    cols = base_short(p_tr)
+    f_tr = hgb(cols, **kw)(p_tr); del p_tr
+    p_hv = load(HAVUZ, ornek_oncesi=2100)
+    f_hv = hgb(cols, **kw)(p_hv); del p_hv
+    res, tot = {}, {"hv": [0, 0], "tr": [0, 0], "hv_tr": [0, 0]}
+    for n in SINAV10:
+        q = load([n], y0=2010)
+        y = q.y_ana.to_numpy()
+        sh, st, ss = _rank(f_hv(q)), _rank(f_tr(q)), _rank(static_score(q), 1)
+        ah, at, as_ = (x >= np.quantile(x, 1 - ALARM) for x in (sh, st, ss))
+        r = {"olay": int(y.sum()), "havuz": int((y * ah).sum()), "turkiye": int((y * at).sum()), "sabit": int((y * as_).sum())}
+        for k, a, b in (("hv", ah, as_), ("tr", at, as_), ("hv_tr", ah, at)):
+            tot[k][0] += int((y * (a & ~b)).sum()); tot[k][1] += int((y * (~a & b)).sum())
+        res[n] = r; print(n, r, flush=True)
+    res["mcnemar"] = {k: {"yalniz_ilk": v[0], "yalniz_ikinci": v[1],
+                          "p": float(binom.sf(v[0] - 1, v[0] + v[1], 0.5)) if sum(v) else 1.0} for k, v in tot.items()}
+    print(res["mcnemar"])
+    json.dump(res, open(OUT / "sinav10.json", "w"), indent=1)
+
+
+if __name__ == "__main__" and sys.argv[1] in ("sinav10", "panel8"):
+    exam10() if sys.argv[1] == "sinav10" else dis_panel8(sys.argv[2:])
+
+
+# ---------------------------------------------------------------- tur 11: göreli büyüklük
+YEREL.update({"japonya": (38.0, 137.5), "sili": (-31.0, -71.0), "meksika": (23.5, -102.0), "tayvan": (23.5, 121.0)})
+DIS.update({"japonya": Region("Japonya", 30.0, 46.0, 129.0, 146.0), "sili": Region("Şili", -45.0, -17.0, -76.0, -66.0),
+            "meksika": Region("Meksika", 14.0, 33.0, -118.0, -86.0), "tayvan": Region("Tayvan", 21.5, 25.5, 119.5, 122.5)})
+SINAV11 = ["japonya", "sili", "meksika", "tayvan"]
+
+
+def panel11(names):
+    for n in names:
+        ip_ = __import__("deprem.ince_parca", fromlist=["x"])
+        ip_.LAT0, ip_.LON0 = YEREL[n]
+        ip_.KM_LON = 111.19 * np.cos(np.radians(ip_.LAT0))
+        for tur, mc in (("goreli", "goreli"), ("mutlak", 3.1)):
+            q, meta = it.build_panel(DIS[n], mc=mc, freq="7D", scales=(1, 3, 7, 30, 365), fault_path=GEM,
+                                     catalog_path=Path(f"data/processed/{n}_catalog.csv.gz"))
+            q.to_pickle(OUT / f"panel_{n}_{tur}.pkl")
+            print(n, tur, meta, q.shape, flush=True)
+
+
+def exam11():
+    from scipy.stats import binom
+    kw = dict(max_depth=2, learning_rate=0.03, max_iter=150, min_samples_leaf=2000, l2_regularization=1.0)
+    p_tr = load(TR_ALL)
+    cols = base_short(p_tr)
+    f = hgb(cols, **kw)(p_tr); del p_tr
+    res = {}
+    for tur in ("goreli", "mutlak"):
+        b = c = 0
+        for n in SINAV11:
+            q = load([f"{n}_{tur}"], y0=2010)
+            y = q.y_ana.to_numpy()
+            sm, ss = _rank(f(q)), _rank(static_score(q), 1)
+            am, as_ = sm >= np.quantile(sm, 1 - ALARM), ss >= np.quantile(ss, 1 - ALARM)
+            r = {"olay": int(y.sum()), "model": int((y * am).sum()), "sabit": int((y * as_).sum()),
+                 "yalniz_model": int((y * (am & ~as_)).sum()), "yalniz_sabit": int((y * (~am & as_)).sum())}
+            b += r["yalniz_model"]; c += r["yalniz_sabit"]
+            res[f"{n}_{tur}"] = r; print(tur, n, r, flush=True)
+        res[f"birlesik_{tur}"] = {"yalniz_model": b, "yalniz_sabit": c, "p": float(binom.sf(b - 1, b + c, 0.5)) if b + c else 1.0}
+        print(tur, res[f"birlesik_{tur}"])
+    json.dump(res, open(OUT / "sinav11.json", "w"), indent=1)
+
+
+if __name__ == "__main__" and sys.argv[1] in ("sinav11", "panel11"):
+    exam11() if sys.argv[1] == "sinav11" else panel11(sys.argv[2:])
+
+
+# ---------------------------------------------------------------- tur 12: yoğun ağlar
+YEREL.update({"kb_pasifik": (45.5, -120.5), "porto_riko": (18.25, -66.0)})
+DIS.update({"kb_pasifik": Region("Kuzeybatı Pasifik", 42.0, 49.0, -125.0, -116.0),
+            "porto_riko": Region("Porto Riko", 17.0, 19.5, -68.0, -64.0)})
+
+
+def exam12():
+    from scipy.stats import binom
+    kw = dict(max_depth=2, learning_rate=0.03, max_iter=150, min_samples_leaf=2000, l2_regularization=1.0)
+    p_tr = load(TR_ALL); cols = base_short(p_tr); f = hgb(cols, **kw)(p_tr); del p_tr
+    res, b, c = {}, 0, 0
+    for n in ("kb_pasifik", "porto_riko"):
+        q = load([n], y0=2010); y = q.y_ana.to_numpy()
+        sm, ss = _rank(f(q)), _rank(static_score(q), 1)
+        am, as_ = sm >= np.quantile(sm, 1 - ALARM), ss >= np.quantile(ss, 1 - ALARM)
+        r = {"olay": int(y.sum()), "model": int((y * am).sum()), "sabit": int((y * as_).sum()),
+             "yalniz_model": int((y * (am & ~as_)).sum()), "yalniz_sabit": int((y * (~am & as_)).sum())}
+        b += r["yalniz_model"]; c += r["yalniz_sabit"]; res[n] = r; print(n, r, flush=True)
+    res["birlesik"] = {"yalniz_model": b, "yalniz_sabit": c, "p": float(binom.sf(b - 1, b + c, 0.5)) if b + c else 1.0}
+    print(res["birlesik"]); json.dump(res, open(OUT / "sinav12.json", "w"), indent=1)
+
+
+if __name__ == "__main__" and sys.argv[1] in ("sinav12",):
+    exam12()

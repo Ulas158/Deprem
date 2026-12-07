@@ -1,0 +1,68 @@
+{
+ "japonya_goreli": {
+  "olay": 9,
+  "model": 0,
+  "sabit": 0,
+  "yalniz_model": 0,
+  "yalniz_sabit": 0
+ },
+ "sili_goreli": {
+  "olay": 5,
+  "model": 1,
+  "sabit": 0,
+  "yalniz_model": 1,
+  "yalniz_sabit": 0
+ },
+ "meksika_goreli": {
+  "olay": 46,
+  "model": 5,
+  "sabit": 3,
+  "yalniz_model": 4,
+  "yalniz_sabit": 2
+ },
+ "tayvan_goreli": {
+  "olay": 7,
+  "model": 0,
+  "sabit": 2,
+  "yalniz_model": 0,
+  "yalniz_sabit": 2
+ },
+ "birlesik_goreli": {
+  "yalniz_model": 5,
+  "yalniz_sabit": 4,
+  "p": 0.5
+ },
+ "japonya_mutlak": {
+  "olay": 232,
+  "model": 21,
+  "sabit": 19,
+  "yalniz_model": 7,
+  "yalniz_sabit": 5
+ },
+ "sili_mutlak": {
+  "olay": 131,
+  "model": 7,
+  "sabit": 6,
+  "yalniz_model": 1,
+  "yalniz_sabit": 0
+ },
+ "meksika_mutlak": {
+  "olay": 564,
+  "model": 37,
+  "sabit": 33,
+  "yalniz_model": 18,
+  "yalniz_sabit": 14
+ },
+ "tayvan_mutlak": {
+  "olay": 61,
+  "model": 3,
+  "sabit": 4,
+  "yalniz_model": 1,
+  "yalniz_sabit": 2
+ },
+ "birlesik_mutlak": {
+  "yalniz_model": 27,
+  "yalniz_sabit": 21,
+  "p": 0.235439506810856
+ }
+}
