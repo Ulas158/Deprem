@@ -1,0 +1,74 @@
+{
+ "bati_anadolu": {
+  "y_ana": {
+   "olay": 105,
+   "tut": 22,
+   "sabit_tut": 33,
+   "alarm": 0.05304605668515096,
+   "sabit_alarm": 0.050000641815567876,
+   "yalniz_model": 13,
+   "yalniz_sabit": 24,
+   "p_mcnemar": 0.976484486280242,
+   "p_binom": 2.8936544397276422e-08
+  },
+  "y_tum": {
+   "olay": 391,
+   "tut": 198,
+   "sabit_tut": 169,
+   "alarm": 0.05304605668515096,
+   "sabit_alarm": 0.050000641815567876,
+   "yalniz_model": 84,
+   "yalniz_sabit": 55,
+   "p_mcnemar": 0.008618191433564638,
+   "p_binom": 1.704051333115918e-141
+  }
+ },
+ "dogu_anadolu": {
+  "y_ana": {
+   "olay": 74,
+   "tut": 13,
+   "sabit_tut": 17,
+   "alarm": 0.050335927819083026,
+   "sabit_alarm": 0.05000193618339529,
+   "yalniz_model": 8,
+   "yalniz_sabit": 12,
+   "p_mcnemar": 0.8684120178222656,
+   "p_binom": 7.710163065655848e-05
+  },
+  "y_tum": {
+   "olay": 739,
+   "tut": 152,
+   "sabit_tut": 153,
+   "alarm": 0.050335927819083026,
+   "sabit_alarm": 0.05000193618339529,
+   "yalniz_model": 59,
+   "yalniz_sabit": 60,
+   "p_mcnemar": 0.5726849789101167,
+   "p_binom": 1.8825993854321294e-49
+  }
+ },
+ "kaf_orta": {
+  "y_ana": {
+   "olay": 40,
+   "tut": 5,
+   "sabit_tut": 8,
+   "alarm": 0.05243462854349951,
+   "sabit_alarm": 0.05000610948191593,
+   "yalniz_model": 3,
+   "yalniz_sabit": 6,
+   "p_mcnemar": 0.91015625,
+   "p_binom": 0.05678115677620439
+  },
+  "y_tum": {
+   "olay": 62,
+   "tut": 8,
+   "sabit_tut": 18,
+   "alarm": 0.05243462854349951,
+   "sabit_alarm": 0.05000610948191593,
+   "yalniz_model": 4,
+   "yalniz_sabit": 14,
+   "p_mcnemar": 0.9962310791015625,
+   "p_binom": 0.015416069881040186
+  }
+ }
+}

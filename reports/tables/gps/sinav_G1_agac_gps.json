@@ -1,0 +1,107 @@
+{
+ "dogu_anadolu": {
+  "y_ana": {
+   "olay": 67,
+   "tut": 15,
+   "sabit_tut": 15,
+   "alarm": 0.05001438307665074,
+   "sabit_alarm": 0.050003319171534784,
+   "yalniz_model": 4,
+   "yalniz_sabit": 4,
+   "p_mcnemar": 0.63671875,
+   "p_binom": 8.844344866472314e-07
+  },
+  "y_tum": {
+   "olay": 713,
+   "tut": 195,
+   "sabit_tut": 146,
+   "alarm": 0.05001438307665074,
+   "sabit_alarm": 0.050003319171534784,
+   "yalniz_model": 67,
+   "yalniz_sabit": 18,
+   "p_mcnemar": 4.206157606030141e-08,
+   "p_binom": 1.1072775966036224e-85
+  },
+  "gpssize_karsi": {
+   "olay": 67,
+   "tut": 15,
+   "sabit_tut": 15,
+   "alarm": 0.05001438307665074,
+   "sabit_alarm": 0.05001991502920871,
+   "yalniz_model": 0,
+   "yalniz_sabit": 0,
+   "p_mcnemar": 1.0,
+   "p_binom": 8.844344866472314e-07
+  }
+ },
+ "dogu": {
+  "y_ana": {
+   "olay": 44,
+   "tut": 12,
+   "sabit_tut": 17,
+   "alarm": 0.05001408847562694,
+   "sabit_alarm": 0.05001408847562694,
+   "yalniz_model": 0,
+   "yalniz_sabit": 5,
+   "p_mcnemar": 1.0,
+   "p_binom": 1.1468486094691608e-06
+  },
+  "y_tum": {
+   "olay": 115,
+   "tut": 61,
+   "sabit_tut": 49,
+   "alarm": 0.05001408847562694,
+   "sabit_alarm": 0.05001408847562694,
+   "yalniz_model": 18,
+   "yalniz_sabit": 6,
+   "p_mcnemar": 0.011327922344207764,
+   "p_binom": 7.228179720598628e-48
+  },
+  "gpssize_karsi": {
+   "olay": 44,
+   "tut": 12,
+   "sabit_tut": 12,
+   "alarm": 0.05001408847562694,
+   "sabit_alarm": 0.05035749506903353,
+   "yalniz_model": 0,
+   "yalniz_sabit": 0,
+   "p_mcnemar": 1.0,
+   "p_binom": 1.1468486094691608e-06
+  }
+ },
+ "toplam": {
+  "y_ana": {
+   "olay": 111,
+   "tut": 26,
+   "sabit_tut": 31,
+   "alarm": 0.050010871928680145,
+   "sabit_alarm": 0.05000067949554251,
+   "yalniz_model": 5,
+   "yalniz_sabit": 10,
+   "p_mcnemar": 0.940765380859375,
+   "p_binom": 3.552157151008708e-11
+  },
+  "y_tum": {
+   "olay": 828,
+   "tut": 259,
+   "sabit_tut": 208,
+   "alarm": 0.050010871928680145,
+   "sabit_alarm": 0.05000067949554251,
+   "yalniz_model": 78,
+   "yalniz_sabit": 27,
+   "p_mcnemar": 3.2448585754167743e-07,
+   "p_binom": 2.1570881901566387e-128
+  },
+  "gpssize_karsi": {
+   "olay": 111,
+   "tut": 26,
+   "sabit_tut": 26,
+   "alarm": 0.050010871928680145,
+   "sabit_alarm": 0.050004076973255054,
+   "yalniz_model": 0,
+   "yalniz_sabit": 0,
+   "p_mcnemar": 1.0,
+   "p_binom": 3.552157151008708e-11
+  }
+ }
+}

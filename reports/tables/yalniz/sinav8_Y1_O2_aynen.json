@@ -1,0 +1,55 @@
+{
+ "intermountain": {
+  "yalniz": {
+   "olay": 4,
+   "tut": 2,
+   "sabit_tut": 1,
+   "alarm": 0.010000539597460294,
+   "sabit_alarm": 0.010000539597460294,
+   "yalniz_model": 1,
+   "yalniz_sabit": 0,
+   "p_mcnemar": 0.5,
+   "p_binom": 0.0005920934648141359
+  },
+  "ana": {
+   "olay": 4,
+   "tut": 2,
+   "sabit_tut": 1,
+   "alarm": 0.010002189331337478,
+   "sabit_alarm": 0.010002189331337478,
+   "yalniz_model": 1,
+   "yalniz_sabit": 0,
+   "p_mcnemar": 0.5,
+   "p_binom": 0.0005922875192544777
+  }
+ },
+ "alaska": {
+  "yalniz": {
+   "olay": 21,
+   "tut": 0,
+   "sabit_tut": 2,
+   "alarm": 0.010001368711260583,
+   "sabit_alarm": 0.010001368711260583,
+   "yalniz_model": 0,
+   "yalniz_sabit": 2,
+   "p_mcnemar": 1.0,
+   "p_binom": 1.0
+  },
+  "ana": {
+   "olay": 24,
+   "tut": 0,
+   "sabit_tut": 2,
+   "alarm": 0.010000967835596994,
+   "sabit_alarm": 0.010000967835596994,
+   "yalniz_model": 0,
+   "yalniz_sabit": 2,
+   "p_mcnemar": 1.0,
+   "p_binom": 1.0
+  }
+ },
+ "birlesik_yalniz": {
+  "yalniz_model": 1,
+  "yalniz_sabit": 2,
+  "p_mcnemar": 0.875
+ }
+}
