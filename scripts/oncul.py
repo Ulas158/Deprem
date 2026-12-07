@@ -119,23 +119,28 @@ if __name__ == "__main__":
 
 # ---------------------------------------------------------------- tur 6: dış sınav
 TR_ALL = ["marmara", "kaf_orta", "bati_anadolu", "orta_anadolu", "akdeniz", "dogu_anadolu", "dogu"]
-DIS = {"yunanistan": Region("Yunanistan", 34.5, 41.8, 19.0, 25.5), "italya": Region("İtalya", 36.0, 47.2, 6.5, 18.6)}
+DIS = {"kaliforniya": Region("Kaliforniya", 32.0, 42.0, -125.0, -114.0), "yunanistan": Region("Yunanistan", 34.5, 41.8, 19.0, 25.5), "italya": Region("İtalya", 36.0, 47.2, 6.5, 18.6)}
 GEM = Path("data/raw/gem/gem_active_faults_harmonized.geojson")
 
 
 def dis_panel(names):
+    import numpy as _np
+    from deprem import ince_parca as ip
     for n in names:
+        if n == "kaliforniya":  # yerel izdüşüm
+            ip.LAT0, ip.LON0 = 37.0, -119.5
+            ip.KM_LON = 111.19 * _np.cos(_np.radians(ip.LAT0))
         p, meta = it.build_panel(DIS[n], mc=3.1, freq="7D", scales=(1, 3, 7, 30, 365), fault_path=GEM,
                                  catalog_path=Path(f"data/processed/{n}_catalog.csv.gz"))
         p.to_pickle(OUT / f"panel_{n}.pkl")
         print(n, meta, p.shape, flush=True)
 
 
-def dis_sinav(name="O2_kisa_sureli_agac"):
+def dis_sinav(name="O2_kisa_sureli_agac", sinav_list=None):
     p = load(TR_ALL)
     f = models(p)[name](p)
     res, b, c = {}, 0, 0
-    for n in DIS:
+    for n in (sinav_list or ["yunanistan", "italya"]):
         q = load([n], y0=2010)
         res[n] = ev(f, q)
         a = res[n]["y_ana"]; b += a["yalniz_model"]; c += a["yalniz_sabit"]
@@ -143,8 +148,8 @@ def dis_sinav(name="O2_kisa_sureli_agac"):
     from scipy.stats import binom
     res["birlesik"] = {"yalniz_model": b, "yalniz_sabit": c, "p_mcnemar": float(binom.sf(b - 1, b + c, 0.5)) if b + c else 1.0}
     print(res["birlesik"])
-    json.dump(res, open(OUT / f"dis_sinav_{name}.json", "w"), indent=1)
+    json.dump(res, open(OUT / f"dis_sinav_{name}{'_' + '_'.join(sinav_list) if sinav_list else ''}.json", "w"), indent=1)
 
 
 if __name__ == "__main__" and sys.argv[1] in ("dis_panel", "dis_sinav"):
-    dis_panel(sys.argv[2:]) if sys.argv[1] == "dis_panel" else dis_sinav()
+    dis_panel(sys.argv[2:]) if sys.argv[1] == "dis_panel" else dis_sinav(sinav_list=sys.argv[2:] or None)
