@@ -139,6 +139,8 @@ def build_panel(region: Region, start="2003-01-01", end="2026-01-01", mc: float 
                           "y_ana": Y_ana.ravel(), "y_tum": Y_all.ravel()})
     for k, v in feats.items():
         panel[k] = v.ravel()
+    panel["lat"] = (pc_xy[:, 1] / ip.KM_LAT + ip.LAT0)[panel.parca.to_numpy()]
+    panel["lon"] = (pc_xy[:, 0] / ip.KM_LON + ip.LON0)[panel.parca.to_numpy()]
     panel = panel[ins_p[panel.parca.to_numpy()]].reset_index(drop=True)
     meta = {"mc": mc, "parca": int(ins_p.sum()), "ana_sok": int(a.shape[0]), "tum_M4": int(tg.shape[0]),
             "atom": int(len(D.ins))}

@@ -1,0 +1,7 @@
+iterasyon,olay,tut,sabit_tut,yalniz_model,yalniz_sabit,p_mcnemar,tum_tut,tum_sabit,tum_olay,gpssiz_tut,p_gpssize_karsi
+G0_gpssiz,70,19,19,3,3,0.65625,141,104,244,,
+G1_agac_gps,70,21,19,5,3,0.36328125,143,104,244,19.0,0.25
+G2_dogrusal_gps,70,15,19,3,7,0.9453125,120,104,244,19.0,0.96484375
+G3_sabit_artı_gps,70,19,19,1,1,0.75,107,104,244,19.0,0.63671875
+G4_agac_gps_tumM4,70,14,19,1,6,0.9921875,133,104,244,19.0,0.9921875
+G5_gecici_gps,70,20,19,4,3,0.5,143,104,244,19.0,0.5

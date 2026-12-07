@@ -37,7 +37,7 @@ ALL = None
 
 
 def feats_all(p):
-    return [c for c in p.columns if c not in ("parca", "pencere", "yil", "y_ana", "y_tum")]
+    return [c for c in p.columns if c not in ("parca", "pencere", "yil", "y_ana", "y_tum", "lat", "lon")]
 
 
 def glm(cols, target="y_ana", alpha=1e-3):
