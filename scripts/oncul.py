@@ -109,7 +109,42 @@ if __name__ == "__main__":
         panel(sys.argv[2:])
     elif cmd == "iterasyon":
         iterate()
+    elif cmd in ("dis_panel", "dis_sinav"):
+        pass
     elif cmd == "tekrar":
         exam(sys.argv[2], tekrar=True)
     else:
         exam(sys.argv[2])
+
+
+# ---------------------------------------------------------------- tur 6: dış sınav
+TR_ALL = ["marmara", "kaf_orta", "bati_anadolu", "orta_anadolu", "akdeniz", "dogu_anadolu", "dogu"]
+DIS = {"yunanistan": Region("Yunanistan", 34.5, 41.8, 19.0, 25.5), "italya": Region("İtalya", 36.0, 47.2, 6.5, 18.6)}
+GEM = Path("data/raw/gem/gem_active_faults_harmonized.geojson")
+
+
+def dis_panel(names):
+    for n in names:
+        p, meta = it.build_panel(DIS[n], mc=3.1, freq="7D", scales=(1, 3, 7, 30, 365), fault_path=GEM,
+                                 catalog_path=Path(f"data/processed/{n}_catalog.csv.gz"))
+        p.to_pickle(OUT / f"panel_{n}.pkl")
+        print(n, meta, p.shape, flush=True)
+
+
+def dis_sinav(name="O2_kisa_sureli_agac"):
+    p = load(TR_ALL)
+    f = models(p)[name](p)
+    res, b, c = {}, 0, 0
+    for n in DIS:
+        q = load([n], y0=2010)
+        res[n] = ev(f, q)
+        a = res[n]["y_ana"]; b += a["yalniz_model"]; c += a["yalniz_sabit"]
+        print(n, json.dumps(a), "| tüm M4:", res[n]["y_tum"]["tut"], res[n]["y_tum"]["sabit_tut"], res[n]["y_tum"]["olay"])
+    from scipy.stats import binom
+    res["birlesik"] = {"yalniz_model": b, "yalniz_sabit": c, "p_mcnemar": float(binom.sf(b - 1, b + c, 0.5)) if b + c else 1.0}
+    print(res["birlesik"])
+    json.dump(res, open(OUT / f"dis_sinav_{name}.json", "w"), indent=1)
+
+
+if __name__ == "__main__" and sys.argv[1] in ("dis_panel", "dis_sinav"):
+    dis_panel(sys.argv[2:]) if sys.argv[1] == "dis_panel" else dis_sinav()
