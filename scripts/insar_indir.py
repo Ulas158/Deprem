@@ -100,7 +100,7 @@ def run_frame(frame: str, track: int, n_jobs: int):
             return p, f
         # eski görüntüler CEDA arşivinde (data.ceda.ac.uk → dap.ceda.ac.uk)
         url = f"{CEDA}/{track}/{frame}/{p}/{p}.geo.unw.tif"
-        return p, (f if curl(url + "?download=1", f) is not None else None)
+        return p, (f if curl(url, f) is not None else None)
 
     with ThreadPoolExecutor(n_jobs) as tx, ProcessPoolExecutor(4) as px:
         for i in range(0, len(todo), 32):
