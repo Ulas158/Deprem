@@ -1,0 +1,37 @@
+{
+ "iran": {
+  "olay": 621,
+  "havuz": 37,
+  "turkiye": 41,
+  "sabit": 47
+ },
+ "kafkasya": {
+  "olay": 56,
+  "havuz": 4,
+  "turkiye": 4,
+  "sabit": 4
+ },
+ "balkanlar": {
+  "olay": 48,
+  "havuz": 5,
+  "turkiye": 6,
+  "sabit": 1
+ },
+ "mcnemar": {
+  "hv": {
+   "yalniz_ilk": 13,
+   "yalniz_ikinci": 19,
+   "p": 0.8923364251386374
+  },
+  "tr": {
+   "yalniz_ilk": 14,
+   "yalniz_ikinci": 15,
+   "p": 0.644464448094368
+  },
+  "hv_tr": {
+   "yalniz_ilk": 2,
+   "yalniz_ikinci": 7,
+   "p": 0.98046875
+  }
+ }
+}

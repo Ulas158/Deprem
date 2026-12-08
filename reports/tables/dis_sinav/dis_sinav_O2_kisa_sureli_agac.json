@@ -1,0 +1,55 @@
+{
+ "yunanistan": {
+  "y_ana": {
+   "olay": 303,
+   "tut": 18,
+   "sabit_tut": 13,
+   "alarm": 0.010000304254866003,
+   "sabit_alarm": 0.010000304254866003,
+   "yalniz_model": 17,
+   "yalniz_sabit": 12,
+   "p_mcnemar": 0.22912915982306004,
+   "p_binom": 2.903073983045582e-09
+  },
+  "y_tum": {
+   "olay": 904,
+   "tut": 224,
+   "sabit_tut": 79,
+   "alarm": 0.010000304254866003,
+   "sabit_alarm": 0.010000304254866003,
+   "yalniz_model": 188,
+   "yalniz_sabit": 43,
+   "p_mcnemar": 4.1182266434452606e-23,
+   "p_binom": 2.2405220634452833e-233
+  }
+ },
+ "italya": {
+  "y_ana": {
+   "olay": 176,
+   "tut": 10,
+   "sabit_tut": 3,
+   "alarm": 0.010000238737948879,
+   "sabit_alarm": 0.010000238737948879,
+   "yalniz_model": 9,
+   "yalniz_sabit": 2,
+   "p_mcnemar": 0.03271484375,
+   "p_binom": 1.3441562695666362e-05
+  },
+  "y_tum": {
+   "olay": 369,
+   "tut": 118,
+   "sabit_tut": 59,
+   "alarm": 0.010000238737948879,
+   "sabit_alarm": 0.010000238737948879,
+   "yalniz_model": 61,
+   "yalniz_sabit": 2,
+   "p_mcnemar": 2.1868357819032624e-16,
+   "p_binom": 9.904265577505275e-139
+  }
+ },
+ "birlesik": {
+  "yalniz_model": 26,
+  "yalniz_sabit": 14,
+  "p_mcnemar": 0.0403452338759962
+ }
+}

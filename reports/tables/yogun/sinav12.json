@@ -1,0 +1,21 @@
+{
+ "kb_pasifik": {
+  "olay": 2,
+  "model": 0,
+  "sabit": 0,
+  "yalniz_model": 0,
+  "yalniz_sabit": 0
+ },
+ "porto_riko": {
+  "olay": 23,
+  "model": 2,
+  "sabit": 2,
+  "yalniz_model": 1,
+  "yalniz_sabit": 1
+ },
+ "birlesik": {
+  "yalniz_model": 1,
+  "yalniz_sabit": 1,
+  "p": 0.75
+ }
+}

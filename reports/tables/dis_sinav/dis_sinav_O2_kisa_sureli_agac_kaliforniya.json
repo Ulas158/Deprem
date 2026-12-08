@@ -1,0 +1,31 @@
+{
+ "kaliforniya": {
+  "y_ana": {
+   "olay": 237,
+   "tut": 56,
+   "sabit_tut": 34,
+   "alarm": 0.01000013576892732,
+   "sabit_alarm": 0.01000013576892732,
+   "yalniz_model": 23,
+   "yalniz_sabit": 1,
+   "p_mcnemar": 1.4901161193847656e-06,
+   "p_binom": 1.9324188830467883e-58
+  },
+  "y_tum": {
+   "olay": 656,
+   "tut": 241,
+   "sabit_tut": 140,
+   "alarm": 0.01000013576892732,
+   "sabit_alarm": 0.01000013576892732,
+   "yalniz_model": 103,
+   "yalniz_sabit": 2,
+   "p_mcnemar": 1.3721249370187974e-28,
+   "p_binom": 1.0954397134467794e-298
+  }
+ },
+ "birlesik": {
+  "yalniz_model": 23,
+  "yalniz_sabit": 1,
+  "p_mcnemar": 1.4901161193847656e-06
+ }
+}
